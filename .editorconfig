@@ -34,3 +34,7 @@ resharper_braces_for_foreach = required
 
 # 使用 .NET 代码样式检查时，同样禁止省略控制语句的大括号。
 csharp_prefer_braces = true:error
+
+[*.csproj]
+# XML 自闭合标签的 `/>` 前保留一个空格。
+ij_xml_space_inside_empty_tag = true

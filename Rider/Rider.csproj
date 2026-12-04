@@ -17,15 +17,15 @@
 
     <ItemGroup>
         <!-- Arc is built against this exact Avalonia version; keep every Avalonia package on it. -->
-        <PackageReference Include="Avalonia.Desktop"/>
-        <PackageReference Include="Avalonia.Fonts.Inter"/>
-        <PackageReference Include="TKCode.Arc"/>
+        <PackageReference Include="Avalonia.Desktop" />
+        <PackageReference Include="Avalonia.Fonts.Inter" />
+        <PackageReference Include="TKCode.Arc" />
         <!-- View models: [ObservableProperty] and [RelayCommand] are source-generated, so there is no reflection. -->
-        <PackageReference Include="CommunityToolkit.Mvvm"/>
-        <PackageReference Include="TKCode.Arc.Blocks"/>
-        <PackageReference Include="TKCode.Arc.Fonts"/>
+        <PackageReference Include="CommunityToolkit.Mvvm" />
+        <PackageReference Include="TKCode.Arc.Blocks" />
+        <PackageReference Include="TKCode.Arc.Fonts" />
         <!-- Only the Lucide icons the app uses are compiled in. Icons chosen at run time (bindings, data) are declared:
              <LucideIcon Include="Bell;ArrowRight" />, or set <LucideIconsIncludeAll>true</LucideIconsIncludeAll>. -->
-        <PackageReference Include="TKCode.Arc.Icons.Lucide"/>
+        <PackageReference Include="TKCode.Arc.Icons.Lucide" />
     </ItemGroup>
 </Project>
