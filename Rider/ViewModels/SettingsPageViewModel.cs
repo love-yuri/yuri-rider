@@ -6,9 +6,11 @@ namespace Rider.ViewModels;
 
 /// <summary>The Settings page: the theme's appearance and accent, kept in step with changes made elsewhere.</summary>
 public sealed partial class SettingsPageViewModel : ObservableObject {
-    [ObservableProperty] private string? _accent;
+    [ObservableProperty]
+    public partial string? Accent { get; set; }
 
-    [ObservableProperty] private string? _appearance;
+    [ObservableProperty]
+    public partial string? Appearance { get; set; }
 
     private bool _syncing;
 

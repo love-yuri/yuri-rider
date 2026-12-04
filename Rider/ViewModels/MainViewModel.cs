@@ -9,10 +9,12 @@ namespace Rider.ViewModels;
 /// navigating from code is setting <see cref="SelectedKey" />.
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject {
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Title))]
-    private AppPage? _currentPage;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title))]
+    public partial AppPage? CurrentPage { get; set; }
 
-    [ObservableProperty] private string? _selectedKey;
+    [ObservableProperty]
+    public partial string? SelectedKey { get; set; }
 
     public MainViewModel()
     {
