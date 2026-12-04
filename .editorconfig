@@ -1,0 +1,36 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+# 保存时确保文件末尾保留一个换行符
+insert_final_newline = true
+# 保存时删除每行末尾多余的空白字符
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_size = 4
+
+# 只有方法（含构造函数）和局部函数的左花括号换行。
+# 其他左花括号保持同行，格式化时与前面的右括号之间保留一个空格。
+csharp_new_line_before_open_brace = methods
+
+# 多行语句结束后保留 1 个空行
+resharper_blank_lines_after_multiline_statements = 1
+
+# 访问器持有者特性不与声明放在同一行
+resharper_place_accessorholder_attribute_on_same_line = false
+
+# XML 文档注释正文与标签对齐，不额外缩进。
+resharper_xmldoc_indent_text = ZeroIndent
+
+# if 后必须包含大括号
+resharper_braces_for_ifelse = required
+
+# for、foreach 循环必须包含大括号，即使循环体只有一条语句。
+resharper_braces_for_for = required
+resharper_braces_for_foreach = required
+
+# 使用 .NET 代码样式检查时，同样禁止省略控制语句的大括号。
+csharp_prefer_braces = true:error
