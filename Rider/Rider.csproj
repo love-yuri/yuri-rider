@@ -23,6 +23,7 @@
         <!-- View models: [ObservableProperty] and [RelayCommand] are source-generated, so there is no reflection. -->
         <PackageReference Include="CommunityToolkit.Mvvm" />
         <PackageReference Include="TKCode.Arc.Blocks" />
+        <PackageReference Include="TKCode.Arc.Editor.Controls" />
         <PackageReference Include="TKCode.Arc.Fonts" />
         <!-- Only the Lucide icons the app uses are compiled in. Icons chosen at run time (bindings, data) are declared:
              <LucideIcon Include="Bell;ArrowRight" />, or set <LucideIconsIncludeAll>true</LucideIconsIncludeAll>. -->
