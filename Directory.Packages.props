@@ -22,7 +22,6 @@
 
         <!-- TKCode.Arc -->
         <PackageVersion Include="TKCode.Arc" Version="1.3.2" />
-        <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
         <PackageVersion Include="TKCode.Arc.Blocks" Version="1.3.2" />
         <PackageVersion Include="TKCode.Arc.Fonts" Version="1.3.2" />
         <PackageVersion Include="TKCode.Arc.Icons.Lucide" Version="1.3.2" />
