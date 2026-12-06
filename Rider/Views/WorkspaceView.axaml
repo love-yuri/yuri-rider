@@ -115,7 +115,26 @@
                                               CloseTabCommand="{Binding CloseDocumentCommand}">
                                         <arc:Tabs.ItemTemplate>
                                             <DataTemplate x:DataType="vm:DocumentViewModel">
-                                                <TextBlock Text="{Binding Title}" Margin="8,0" VerticalAlignment="Center" />
+                                                <!-- The file's name, and its XAML ↔ code-behind pair as a chip one press away,
+                                                     the way Rider shows a file's related files on its tab. -->
+                                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                                    <TextBlock Text="{Binding Title}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                    <arc:Button IsVisible="{Binding CounterpartName, Converter={x:Static conv:ObjectConverters.IsNotNull}, Mode=OneWay}"
+                                                                Variant="Ghost"
+                                                                Margin="4,0,8,0"
+                                                                VerticalAlignment="Center"
+                                                                AutomationProperties.Name="{l:AppLangResource OpenRelatedFile}"
+                                                                arc:Tooltip.Tip="{l:AppLangResource OpenRelatedFile}"
+                                                                Click="OnCounterpartClick"
+                                                                Tag="{Binding}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                                            <lucide:LucideIcon Kind="CodeXml" Size="12" />
+                                                            <TextBlock Text="{Binding CounterpartName}"
+                                                                       FontSize="{arc:ArcDesignTokenResource TypeXS}"
+                                                                       Foreground="{arc:ArcDesignTokenResource TextMuted}" />
+                                                        </StackPanel>
+                                                    </arc:Button>
+                                                </StackPanel>
                                             </DataTemplate>
                                         </arc:Tabs.ItemTemplate>
                                     </arc:Tabs>

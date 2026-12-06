@@ -29,6 +29,7 @@ public sealed partial class DocumentViewModel : ObservableObject {
         LanguageId = languageId;
         ServerUri = serverUri;
         Uri = serverUri ?? new Uri(fullPath);
+        CounterpartPath = CodeBehindLinks.CounterpartPath(fullPath);
     }
 
     /// <summary>
@@ -94,6 +95,19 @@ public sealed partial class DocumentViewModel : ObservableObject {
     /// <c>Rider/Lsp/MetadataSource.cs</c>), which the jump into a package opens and which nothing edits.
     /// </summary>
     public bool IsReadOnly => MetadataSource.IsGenerated(FullPath);
+
+    /// <summary>Whether the file is a XAML document whose code-behind is linked to it (see <see cref="CodeBehindLinks" />).</summary>
+    public bool IsXaml => CodeBehindLinks.IsXaml(FullPath);
+
+    /// <summary>
+    /// The other half of the file's XAML pair: the code-behind of a XAML file, or the XAML file of a code-behind.
+    /// Null when the file is one of no pair or its other half is not there; it is looked for once, when the file
+    /// opens.
+    /// </summary>
+    public string? CounterpartPath { get; }
+
+    /// <summary>The name of <see cref="CounterpartPath" />: what the tab shows next to the file (null when there is none).</summary>
+    public string? CounterpartName => CounterpartPath is { } path ? System.IO.Path.GetFileName(path) : null;
 
     /// <summary>The tab's label: the file's name, with a mark while there are unsaved changes.</summary>
     public string Title => IsDirty ? $"{Name} *" : Name;

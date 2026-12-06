@@ -502,4 +502,13 @@ public partial class WorkspaceView : UserControl {
         editor.RevealPositionInCenter(at);
         editor.Focus();
     }
+
+    /// <summary>Opens the other half of the tab's XAML pair: the chip on the tab names it.</summary>
+    private void OnCounterpartClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { Tag: DocumentViewModel { CounterpartPath: { } counterpart } } &&
+            _workspace is { } workspace) {
+            _ = workspace.OpenFileAsync(counterpart);
+        }
+    }
 }

@@ -116,5 +116,6 @@ public enum AppLangResourceKind {
     EditorLineSpacing,
     EditorLineSpacingDescription,
     InlineDiagnostics,
-    InlineDiagnosticsDescription
+    InlineDiagnosticsDescription,
+    OpenRelatedFile
 }

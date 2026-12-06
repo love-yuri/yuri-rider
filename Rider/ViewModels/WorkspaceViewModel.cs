@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Text;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -420,13 +421,20 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IAsyncDisposa
 
     /// <summary>
     /// Where the name under a position lives: the definition (and failing that the implementation) the language
-    /// server knows for a C# symbol.
+    /// server knows for a C# symbol, or the handler and class the code-behind declares for a XAML attribute.
     /// Null when nothing answers. Lines and columns count from 1 like the editor's. The server is asked under the
     /// document's URI (<see cref="DocumentViewModel.Uri" />), a decompiled source's <c>csharp:</c> URI included, so a
     /// jump goes on from a decompiled source too; a member declared in that same source is looked up in its outline.
     /// </summary>
     public async Task<NavigationTarget?> FindJumpTargetAsync(DocumentViewModel document, int line, int column)
     {
+        if (document.IsXaml) {
+            string? counterpartText = await ReadCounterpartAsync(document);
+            return counterpartText is null || document.CounterpartPath is not { } counterpart
+                ? null
+                : CodeBehindLinks.FindJumpTarget(document.Text, counterpart, counterpartText, line, column);
+        }
+
         if (!document.IsCSharp || _server?.Channel is not { } channel) {
             return null;
         }
@@ -441,6 +449,24 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IAsyncDisposa
                await channel.RequestDeclarationAsync(uri, identifier, line, column) is { } declaration
             ? new NavigationTarget(document.FullPath, declaration.LineNumber, declaration.Column, uri)
             : null;
+    }
+
+    /// <summary>The text of a XAML document's code-behind: the open document's text, or the file read from disk.</summary>
+    private async Task<string?> ReadCounterpartAsync(DocumentViewModel document)
+    {
+        if (document.CounterpartPath is not { } counterpart) {
+            return null;
+        }
+
+        if (Documents.FirstOrDefault(open => open.FullPath == counterpart) is { } open) {
+            return open.Text;
+        }
+
+        try {
+            return await File.ReadAllTextAsync(counterpart, Encoding.UTF8);
+        } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+            return null;
+        }
     }
 
     /// <summary>Says that a file could not be opened, and why.</summary>
