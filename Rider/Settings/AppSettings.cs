@@ -72,6 +72,9 @@ public sealed class AppSettings {
     /// </summary>
     public double EditorLineSpacing { get; set; } = 1.35;
 
+    /// <summary>Whether the editor shows each problem's message at the end of its line, like VS Code's Error Lens.</summary>
+    public bool EditorInlineDiagnostics { get; set; } = true;
+
     /// <summary>The main window's size and position when it was last closed, or null before the first close.</summary>
     public WindowPlacement? Window { get; set; }
 

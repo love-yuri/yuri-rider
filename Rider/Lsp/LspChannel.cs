@@ -9,8 +9,8 @@ namespace Rider.Lsp;
 
 /// <summary>
 /// A tap on the wires of a language server session: it watches the messages the server and the Arc language client
-/// exchange and takes what the app needs without disturbing the rest. It answers its own navigation requests
-/// (Ctrl+click go to definition) and empties
+/// exchange and takes what the app needs without disturbing the rest. It keeps the diagnostics the server publishes
+/// (the inline error layer reads them), answers its own navigation requests (Ctrl+click go to definition), and empties
 /// the code lens answers the editor cannot act on — a lens command has no host to run it, and each lens takes a row
 /// that would push the editor's lines apart. Create it with the server's streams before the client starts, and give
 /// the client <see cref="ClientInput" /> and <see cref="ClientOutput" /> in place of the raw streams.
@@ -57,6 +57,12 @@ public sealed class LspChannel : IDisposable {
 
     /// <summary>The stream the language client reads the server's messages from (the server's output).</summary>
     public Stream ClientInput { get; }
+
+    /// <summary>
+    /// Raised on the session's read thread when the server published a document's problems: the document's URI and
+    /// its diagnostics, empty when it has none any more. Listeners on the UI thread marshal the change themselves.
+    /// </summary>
+    public event Action<Uri, IReadOnlyList<EditorDiagnostic>>? DiagnosticsChanged;
 
     /// <summary>
     /// Asks the server where the symbol at a document position is defined, and failing that where it is implemented
@@ -380,7 +386,13 @@ public sealed class LspChannel : IDisposable {
             return;
         }
 
-        if (root.TryGetProperty("method", out _)) {
+        if (root.TryGetProperty("method", out var method)) {
+            // A notification or a request from the server: publishDiagnostics is the one this channel reads; the
+            // client takes the rest.
+            if (method.GetString() == "textDocument/publishDiagnostics") {
+                ReadDiagnostics(root);
+            }
+
             rewrite.AddRange(frame);
             return;
         }
@@ -407,6 +419,46 @@ public sealed class LspChannel : IDisposable {
         }
 
         rewrite.AddRange(frame);
+    }
+
+    /// <summary>Reads what the server published for a document and raises <see cref="DiagnosticsChanged" />.</summary>
+    private void ReadDiagnostics(JsonElement root)
+    {
+        if (!root.TryGetProperty("params", out var parameters) ||
+            !parameters.TryGetProperty("uri", out var uriValue) ||
+            uriValue.GetString() is not { } uriText ||
+            !Uri.TryCreate(uriText, UriKind.Absolute, out Uri? document)) {
+            return;
+        }
+
+        var diagnostics = new List<EditorDiagnostic>();
+        if (parameters.TryGetProperty("diagnostics", out var items) && items.ValueKind == JsonValueKind.Array) {
+            foreach (JsonElement item in items.EnumerateArray()) {
+                if (ReadDiagnostic(item) is { } diagnostic) {
+                    diagnostics.Add(diagnostic);
+                }
+            }
+        }
+
+        DiagnosticsChanged?.Invoke(document, diagnostics);
+    }
+
+    /// <summary>One published problem, or null when its message or place is missing.</summary>
+    private static EditorDiagnostic? ReadDiagnostic(JsonElement item)
+    {
+        if (!item.TryGetProperty("message", out var messageValue) || messageValue.GetString() is not { } message ||
+            !item.TryGetProperty("range", out var range) ||
+            !range.TryGetProperty("start", out var start) ||
+            !range.TryGetProperty("end", out var end) ||
+            !start.TryGetProperty("line", out var startLine) ||
+            !end.TryGetProperty("line", out var endLine)) {
+            return null;
+        }
+
+        // The protocol counts severities from 1; a problem without one is an error.
+        int severity = item.TryGetProperty("severity", out var severityValue) ? severityValue.GetInt32() : 1;
+        return new EditorDiagnostic(startLine.GetInt32() + 1, endLine.GetInt32() + 1,
+            (DiagnosticSeverity)Math.Clamp(severity - 1, 0, 3), message);
     }
 
     /// <summary>Notes a code lens request of the client, whose answer is emptied when it comes.</summary>

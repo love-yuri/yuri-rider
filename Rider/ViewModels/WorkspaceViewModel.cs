@@ -178,15 +178,41 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IAsyncDisposa
         }
 
         _server.Exited += OnServerExited;
+        _server.Channel.DiagnosticsChanged += OnDiagnosticsChanged;
         LanguageClient = _server.Client;
         ServerState = LanguageServerState.Running;
+    }
+
+    /// <summary>Keeps the problems the server publishes in the document they are about; the inline error layer draws them.</summary>
+    private void OnDiagnosticsChanged(Uri uri, IReadOnlyList<EditorDiagnostic> diagnostics)
+    {
+        void Apply()
+        {
+            if (Documents.FirstOrDefault(document => document.Uri == uri) is { } document) {
+                document.Diagnostics = diagnostics;
+            }
+        }
+
+        // The channel raises this on the session's read thread.
+        if (Dispatcher.UIThread.CheckAccess()) {
+            Apply();
+        } else {
+            Dispatcher.UIThread.Post(Apply);
+        }
     }
 
     /// <summary>Takes the server that went away off the workspace: the open documents lose its features.</summary>
     private void OnServerExited()
     {
+        if (_server is { } server) {
+            server.Channel.DiagnosticsChanged -= OnDiagnosticsChanged;
+        }
+
         LanguageClient = null;
         ServerState = LanguageServerState.Exited;
+        foreach (DocumentViewModel document in Documents) {
+            document.Diagnostics = [];
+        }
 
         Log(AppLangResources.Get(AppLangResourceKind.LanguageServerExited));
         // Why it went is what it wrote last on its error stream.
@@ -459,6 +485,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IAsyncDisposa
         _autoSaveWaits.Clear();
         if (_server is { } server) {
             server.Exited -= OnServerExited;
+            server.Channel.DiagnosticsChanged -= OnDiagnosticsChanged;
             await server.DisposeAsync();
             _server = null;
         }

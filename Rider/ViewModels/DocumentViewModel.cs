@@ -106,6 +106,10 @@ public sealed partial class DocumentViewModel : ObservableObject {
     [NotifyPropertyChangedFor(nameof(Title))]
     public partial string Text { get; set; }
 
+    /// <summary>The problems the language server reports in the file; the inline error layer draws them.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<EditorDiagnostic> Diagnostics { get; set; } = [];
+
     /// <summary>Whether the text differs from what the file on disk holds.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Title))]

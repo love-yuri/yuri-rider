@@ -23,7 +23,8 @@ namespace Rider.Views;
 /// The Editor page: the Explorer, the open documents, the Output and the status bar of the project the main view model
 /// has open (MainViewModel.Workspace). The view models hold the state; this view holds the editors, one per document,
 /// because an editor is a control: it keeps the document's undo history, and the language server is attached to it.
-/// Ctrl+click and F12 jump to where the symbol under the cursor is defined (the jump the engine cannot make into another file).
+/// Each editor lies in a grid with an inline error layer over it (Controls/InlineDiagnosticsLayer.cs), and Ctrl+click
+/// and F12 jump to where the symbol under the cursor is defined (the jump the engine cannot make into another file).
 /// </summary>
 public partial class WorkspaceView : UserControl {
     /// <summary>How far a pointer may travel between its press and its release and still be a click, not a selection.</summary>
@@ -31,6 +32,9 @@ public partial class WorkspaceView : UserControl {
 
     /// <summary>The editor of each open document.</summary>
     private readonly Dictionary<DocumentViewModel, CodeEditor> _editors = [];
+
+    /// <summary>The grid that holds each document's editor and its inline error layer.</summary>
+    private readonly Dictionary<DocumentViewModel, Grid> _hosts = [];
 
     /// <summary>What attaches each open C# document to the language server; disposed when the document or the server goes.</summary>
     private readonly Dictionary<DocumentViewModel, IDisposable> _attachments = [];
@@ -105,12 +109,13 @@ public partial class WorkspaceView : UserControl {
         }
 
         // An editor that leaves the tree releases what it holds by itself (Arc's CodeEditor does so on detach).
-        foreach (CodeEditor editor in _editors.Values) {
-            Editors.Children.Remove(editor);
+        foreach (Grid host in _hosts.Values) {
+            Editors.Children.Remove(host);
         }
 
         _attachments.Clear();
         _editors.Clear();
+        _hosts.Clear();
         _workspace = workspace;
         if (_workspace is null) {
             return;
@@ -271,9 +276,15 @@ public partial class WorkspaceView : UserControl {
             handledEventsToo: true);
         editor.LayoutUpdated += OnEditorLayoutUpdated;
 
-        editor.IsVisible = false;
-        Editors.Children.Add(editor);
+        // The editor with the inline error layer over it, in one grid; the active document's grid is the shown one.
+        var layer = new InlineDiagnosticsLayer();
+        var host = new Grid { IsVisible = false };
+        host.Children.Add(editor);
+        host.Children.Add(layer);
+        Editors.Children.Add(host);
         _editors[document] = editor;
+        _hosts[document] = host;
+        layer.Attach(editor, document);
         AttachLanguageServer(document);
     }
 
@@ -308,19 +319,24 @@ public partial class WorkspaceView : UserControl {
             attachment.Dispose();
         }
 
-        if (_editors.Remove(document, out CodeEditor? editor)) {
-            Editors.Children.Remove(editor);
+        if (_hosts.Remove(document, out Grid? host)) {
+            Editors.Children.Remove(host);
+            if (host.Children.OfType<InlineDiagnosticsLayer>().FirstOrDefault() is { } layer) {
+                layer.Detach();
+            }
         }
+
+        _editors.Remove(document);
     }
 
     /// <summary>Shows the active document's editor; the others stay in the tree, with their undo history.</summary>
     private void ShowActive()
     {
-        foreach (var (document, editor) in _editors) {
+        foreach (var (document, host) in _hosts) {
             bool isActive = ReferenceEquals(document, _workspace?.ActiveDocument);
-            editor.IsVisible = isActive;
+            host.IsVisible = isActive;
             // The keyboard goes to the shown editor: F12 and typing land where the person is looking.
-            if (isActive) {
+            if (isActive && host.Children.OfType<CodeEditor>().FirstOrDefault() is { } editor) {
                 editor.Focus();
             }
         }

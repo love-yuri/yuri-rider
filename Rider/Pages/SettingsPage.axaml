@@ -56,6 +56,13 @@
                                    TextWrapping="Wrap"
                                    Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
                     </StackPanel>
+                    <StackPanel Spacing="4">
+                        <arc:Switch Content="{l:AppLangResource InlineDiagnostics}"
+                                    IsChecked="{Binding EditorInlineDiagnostics, Mode=TwoWay}" />
+                        <TextBlock Text="{l:AppLangResource InlineDiagnosticsDescription}"
+                                   TextWrapping="Wrap"
+                                   Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+                    </StackPanel>
                     <arc:Select Label="{l:AppLangResource EditorFont}"
                                 Width="220"
                                 HorizontalAlignment="Left"

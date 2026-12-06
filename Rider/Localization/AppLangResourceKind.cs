@@ -114,5 +114,7 @@ public enum AppLangResourceKind {
     FontWeightSemiBold,
     FontWeightBold,
     EditorLineSpacing,
-    EditorLineSpacingDescription
+    EditorLineSpacingDescription,
+    InlineDiagnostics,
+    InlineDiagnosticsDescription
 }

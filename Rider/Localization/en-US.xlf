@@ -107,5 +107,7 @@
     <unit id="FontWeightBold"><segment><source>Bold</source></segment></unit>
     <unit id="EditorLineSpacing"><segment><source>Line spacing</source></segment></unit>
     <unit id="EditorLineSpacingDescription"><segment><source>How far apart the editor's lines sit, as a multiple of the font size (the editor's own default is 1.35).</source></segment></unit>
+    <unit id="InlineDiagnostics"><segment><source>Inline error messages</source></segment></unit>
+    <unit id="InlineDiagnosticsDescription"><segment><source>Shows each problem's message at the end of its line, like VS Code's Error Lens. The messages are hidden while code is folded.</source></segment></unit>
   </file>
 </xliff>

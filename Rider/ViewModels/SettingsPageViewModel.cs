@@ -29,6 +29,10 @@ public sealed partial class SettingsPageViewModel : ObservableObject {
     [ObservableProperty]
     public partial bool EditorAutoSave { get; set; }
 
+    /// <summary>Whether the editor shows each problem's message at the end of its line (Error Lens).</summary>
+    [ObservableProperty]
+    public partial bool EditorInlineDiagnostics { get; set; }
+
     /// <summary>The editor's font family as the Settings page names it; empty for the app's code font.</summary>
     [ObservableProperty]
     public partial string EditorFont { get; set; } = "";
@@ -63,6 +67,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject {
         EditorFontSize = AppSettings.Current.EditorFontSize;
         EditorFontWeight = AppSettings.Current.EditorFontWeight ?? "Normal";
         EditorLineSpacing = (decimal)AppSettings.Current.EditorLineSpacing;
+        EditorInlineDiagnostics = AppSettings.Current.EditorInlineDiagnostics;
         ShowFonts();
         // The theme can also change from the top bar's switch. The page lives as long as the app (PageHost keeps it),
         // so the subscription does too; unsubscribe if you make pages that come and go.
@@ -128,6 +133,12 @@ public sealed partial class SettingsPageViewModel : ObservableObject {
         AppSettings.Current.Save();
         // The open editors follow at once: the line height is the font size times this ratio.
         AppSettings.ApplyLineSpacing();
+    }
+
+    partial void OnEditorInlineDiagnosticsChanged(bool value)
+    {
+        AppSettings.Current.EditorInlineDiagnostics = value;
+        AppSettings.Current.Save();
     }
 
     /// <summary>Shows the theme's appearance and accent on the page.</summary>
