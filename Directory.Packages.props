@@ -5,26 +5,21 @@
   <!-- 统一版本依赖 -->
   <ItemGroup>
     <!-- avalonia官方依赖 -->
-    <PackageVersion Include="Avalonia" Version="12.2.0" />
-    <PackageVersion Include="Avalonia.Desktop" Version="12.2.0" />
-    <PackageVersion Include="Avalonia.Skia" Version="12.2.0" />
-    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.0" />
+    <PackageVersion Include="Avalonia" Version="12.2.1" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageVersion Include="Avalonia.Skia" Version="12.2.1" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.1" />
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.1" />
-    <PackageVersion Include="Avalonia.Controls.DataGrid" Version="12.2.0" />
+    <PackageVersion Include="Avalonia.Controls.DataGrid" Version="12.2.1" />
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
-      
+
     <!-- 第三方依赖 -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-      
+
     <!-- 依赖注入 -->
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
-      
-    <!-- TKCode.Arc -->
-    <PackageVersion Include="TKCode.Arc" Version="1.3.2" />
-    <PackageVersion Include="TKCode.Arc.Blocks" Version="1.3.2" />
-    <PackageVersion Include="TKCode.Arc.Editor.Controls" Version="1.3.2" />
-    <PackageVersion Include="TKCode.Arc.Fonts" Version="1.3.2" />
-    <PackageVersion Include="TKCode.Arc.Icons.Lucide" Version="1.3.2" />
+
+    <!-- TKCode.Arc 不走 NuGet：从与 Rider 平级的 TKCode.Arc 子模块以源码构建（见 Rider/Rider.csproj），版本随子模块的提交。 -->
   </ItemGroup>
 </Project>
