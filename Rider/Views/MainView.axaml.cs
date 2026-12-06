@@ -1,32 +1,26 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Interactivity;
-using Rider.Settings;
 using TKCode.Arc;
 
 namespace Rider.Views;
 
-/// <summary>The app's content: the main window shows it on the desktop, and the page itself in a browser.</summary>
+/// <summary>
+/// The app's content: the main window shows it on the desktop, and the page itself in a browser. It is the top bar
+/// with the main menu, the icon bar of the pages, and the page shown.
+/// </summary>
 public partial class MainView : UserControl {
     public MainView()
     {
         InitializeComponent();
-        // The sidebar opens as it was left: folded to the icon rail or not.
-        Nav.IsCollapsed = AppSettings.Current.IsSidebarCollapsed;
-        // The page shown follows MainViewModel.SelectedKey, which the sidebar's SelectedKey is bound to.
+        // The sidebar is the icon bar and stays folded: its own shortcut (Ctrl+B inside it) must not unfold it.
         Nav.PropertyChanged += OnNavPropertyChanged;
     }
 
-    private void OnNavPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    /// <summary>Folds the sidebar back when a shortcut unfolds it.</summary>
+    private void OnNavPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
     {
-        if (e.Property == Sidebar.IsCollapsedProperty && AppSettings.Current.IsSidebarCollapsed != Nav.IsCollapsed) {
-            AppSettings.Current.IsSidebarCollapsed = Nav.IsCollapsed;
-            AppSettings.Current.Save();
+        if (change.Property == Sidebar.IsCollapsedProperty && !change.GetNewValue<bool>()) {
+            Nav.IsCollapsed = true;
         }
-    }
-
-    private void OnToggleSidebar(object? sender, RoutedEventArgs e)
-    {
-        Nav.ToggleCollapsed();
     }
 }

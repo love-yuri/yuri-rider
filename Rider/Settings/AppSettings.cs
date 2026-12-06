@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Rider.Models;
 using TKCode.Arc;
 
 namespace Rider.Settings;
@@ -43,8 +45,32 @@ public sealed class AppSettings {
     /// <summary>The language chosen on the Settings page (a BCP 47 tag), or null for the one the app starts with.</summary>
     public string? Language { get; set; }
 
-    /// <summary>Whether the sidebar is folded to its icon rail.</summary>
-    public bool IsSidebarCollapsed { get; set; }
+    /// <summary>The projects of the Projects page, most recent first.</summary>
+    public List<ProjectEntry> Projects { get; set; } = [];
+
+    /// <summary>
+    /// The C# language server to start, with its arguments; null or empty for a csharp-ls on PATH or in the .NET tools
+    /// folder.
+    /// </summary>
+    public string? CSharpLanguageServer { get; set; }
+
+    /// <summary>Whether the editor writes a file on its own shortly after typing stops.</summary>
+    public bool EditorAutoSave { get; set; }
+
+    /// <summary>The editor's font family, or null for the theme's code font (Geist Mono).</summary>
+    public string? EditorFontFamily { get; set; }
+
+    /// <summary>The editor's font size, or null for the theme's default.</summary>
+    public int? EditorFontSize { get; set; }
+
+    /// <summary>The editor's font weight (Normal, Medium, SemiBold or Bold), or null for Normal.</summary>
+    public string? EditorFontWeight { get; set; }
+
+    /// <summary>
+    /// How far apart the editor's lines sit, as a multiple of the font size (the Settings page's line spacing). The
+    /// code editor's own default is 1.35.
+    /// </summary>
+    public double EditorLineSpacing { get; set; } = 1.35;
 
     /// <summary>The main window's size and position when it was last closed, or null before the first close.</summary>
     public WindowPlacement? Window { get; set; }
@@ -69,6 +95,12 @@ public sealed class AppSettings {
         return settings;
     }
 
+    /// <summary>
+    /// Raised after every <see cref="Save" />: something in the settings changed and was written. The editor reads
+    /// its font from the settings again when this happens.
+    /// </summary>
+    public static event EventHandler? Changed;
+
     /// <summary>Writes the settings to their store. Failures are ignored: preferences are a convenience.</summary>
     public void Save()
     {
@@ -77,6 +109,7 @@ public sealed class AppSettings {
         }
 
         _store.Write(JsonSerializer.Serialize(this, AppSettingsJsonContext.Default.AppSettings));
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>The start-up theme: the saved appearance and accent (Program.cs passes this to <c>WithTheme</c>).</summary>
@@ -88,6 +121,23 @@ public sealed class AppSettings {
         } else {
             theme.Accent(ArcAccentPreset.Neutral);
         }
+
+        theme.Token("CodeEditor", "LineHeightRatio", LineSpacingText(EditorLineSpacing));
+    }
+
+    /// <summary>
+    /// Applies the editor's line spacing to the code editors' line height at once (the Settings page calls this when
+    /// the setting changes): the distance between the lines is the font size times the ratio.
+    /// </summary>
+    public static void ApplyLineSpacing()
+    {
+        ArcTheme.Apply(theme => theme.Token("CodeEditor", "LineHeightRatio", LineSpacingText(Current.EditorLineSpacing)));
+    }
+
+    /// <summary>How a line spacing value goes into the theme: a number the token's parser reads in any locale.</summary>
+    private static string LineSpacingText(double spacing)
+    {
+        return Math.Clamp(spacing, 1, 2.5).ToString("0.##", CultureInfo.InvariantCulture);
     }
 
     /// <summary>Saves the appearance and the accent whenever the theme changes, from anywhere in the app.</summary>

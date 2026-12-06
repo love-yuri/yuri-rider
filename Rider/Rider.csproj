@@ -43,4 +43,9 @@
     <!-- 两个生成器在包里随 buildTransitive 目标一起分发：下面的 LucideIcon 项与本地化目录靠它们到达生成器。 -->
     <Import Project="../TKCode.Arc/src/TKCode.Arc.Foundation/buildTransitive/TKCode.Arc.Foundation.targets" />
     <Import Project="../TKCode.Arc/src/TKCode.Arc.Icons.Lucide/buildTransitive/TKCode.Arc.Icons.Lucide.targets" />
+
+    <ItemGroup>
+        <!-- The Explorer picks file icons at run time from the file's extension (Models/ExplorerNode.cs): they are declared here. -->
+        <LucideIcon Include="FileCode;FileCog;FileJson;FileText;CodeXml;Package" />
+    </ItemGroup>
 </Project>

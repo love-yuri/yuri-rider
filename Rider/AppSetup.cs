@@ -21,6 +21,8 @@ public static class AppSetup {
                 // The languages and the one to start in (Localization/AppLanguages.cs); ArcLanguage.Set switches.
                 .UseLanguages(AppLanguages.Initial, AppLanguages.Supported)
                 .UseArcBlocks() // Arc's controls and the page-level blocks (Sidebar); registers UseArcControls() too
+                // The code editor (CodeEditor) and its theme.
+                .UseArcCodeEditor()
                 // The app's own package: its text (Localization/) and any Arc controls you add (dotnet new tkcode-arc-control).
                 .UsePackage("Rider", static p => ArcGeneratedAssets.AddTo(p))
                 // The theme of the first frame: the appearance and accent saved last time (Settings/AppSettings.cs).

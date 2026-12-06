@@ -5,8 +5,6 @@
     <unit id="Home"><segment><source>Home</source><target state="translated">首页</target></segment></unit>
     <unit id="Projects"><segment><source>Projects</source><target state="translated">项目</target></segment></unit>
     <unit id="Settings"><segment><source>Settings</source><target state="translated">设置</target></segment></unit>
-    <unit id="ToggleSidebar"><segment><source>Toggle sidebar</source><target state="translated">切换侧边栏</target></segment></unit>
-    <unit id="Owner"><segment><source>Owner</source><target state="translated">所有者</target></segment></unit>
     <unit id="WelcomeTo"><segment><source>Welcome to</source><target state="translated">欢迎使用</target></segment></unit>
     <unit id="WelcomeDescription"><segment><source>This window is built from TKCode.Arc controls. Edit Views/MainView.axaml to make it yours.</source><target state="translated">这个窗口由 TKCode.Arc 控件组成。编辑 Views/MainView.axaml，把它变成你自己的应用。</target></segment></unit>
     <unit id="YourName"><segment><source>Your name</source><target state="translated">你的名字</target></segment></unit>
@@ -17,17 +15,6 @@
     <unit id="GreetingPrompt"><segment><source>Type your name to get started.</source><target state="translated">输入你的名字即可开始。</target></segment></unit>
     <unit id="GreetingWelcome"><segment><source>Welcome, {0}.</source><target state="translated">欢迎，{0}。</target></segment></unit>
     <unit id="GreetingWelcomeUpdates"><segment><source>Welcome, {0}. We will keep you posted.</source><target state="translated">欢迎，{0}。我们会及时通知你。</target></segment></unit>
-    <unit id="HomeIntro"><segment><source>A starting point built from TKCode.Arc controls. Replace these pages with your own.</source><target state="translated">一个由 TKCode.Arc 控件搭建的起点。把这些页面换成你自己的内容。</target></segment></unit>
-    <unit id="OpenProjects"><segment><source>Open projects</source><target state="translated">进行中的项目</target></segment></unit>
-    <unit id="TasksDue"><segment><source>Tasks due this week</source><target state="translated">本周到期的任务</target></segment></unit>
-    <unit id="Completed"><segment><source>Completed</source><target state="translated">已完成</target></segment></unit>
-    <unit id="NextSteps"><segment><source>Next steps</source><target state="translated">下一步</target></segment></unit>
-    <unit id="NextStepsDescription"><segment><source>Where to go from here.</source><target state="translated">接下来可以做什么。</target></segment></unit>
-    <unit id="TipAddPage"><segment><source>Add a page: dotnet new tkcode-arc-page, then list it in Navigation/AppPages.cs and give the navigation an entry with the same key.</source><target state="translated">添加页面：运行 dotnet new tkcode-arc-page，再把它加入 Navigation/AppPages.cs，并在导航中添加一个键相同的条目。</target></segment></unit>
-    <unit id="TipTheme"><segment><source>Change the start-up theme in AppSetup.cs, or at run time with ArcTheme.Apply.</source><target state="translated">在 AppSetup.cs 中修改启动主题，或在运行时调用 ArcTheme.Apply。</target></segment></unit>
-    <unit id="TipIcons"><segment><source>Use any Lucide icon with lucide:LucideIcon; only the icons you use are compiled in.</source><target state="translated">用 lucide:LucideIcon 使用任意 Lucide 图标；只有用到的图标会被编译进应用。</target></segment></unit>
-    <unit id="ProjectsIntro"><segment><source>Sample data (Models/Project.cs): replace it with your own source.</source><target state="translated">示例数据（Models/Project.cs）：换成你自己的数据源。</target></segment></unit>
-    <unit id="NewProject"><segment><source>New project</source><target state="translated">新建项目</target></segment></unit>
     <unit id="SettingsIntroSaved"><segment><source>Preferences for this app. They are saved and come back the next time it starts.</source><target state="translated">这个应用的偏好设置。它们会被保存，下次启动时恢复。</target></segment></unit>
     <unit id="SettingsIntro"><segment><source>Preferences for this app.</source><target state="translated">这个应用的偏好设置。</target></segment></unit>
     <unit id="Appearance"><segment><source>Appearance</source><target state="translated">外观</target></segment></unit>
@@ -66,5 +53,59 @@
     <unit id="Name"><segment><source>Name</source><target state="translated">名称</target></segment></unit>
     <unit id="Type"><segment><source>Type</source><target state="translated">类型</target></segment></unit>
     <unit id="Modified"><segment><source>Modified</source><target state="translated">修改时间</target></segment></unit>
+    <unit id="HomeIntro"><segment><source>Open a C# solution, a project or a folder to browse its files and edit them with the language server.</source><target state="translated">打开一个 C# 解决方案、项目或文件夹，浏览其中的文件，并在语言服务器的支持下编辑它们。</target></segment></unit>
+    <unit id="ProjectsIntro"><segment><source>The C# solutions, projects and folders you imported. Open one to browse its files.</source><target state="translated">你导入的 C# 解决方案、项目和文件夹。打开其中一个即可浏览它的文件。</target></segment></unit>
+    <unit id="MainMenu"><segment><source>Main menu</source><target state="translated">主菜单</target></segment></unit>
+    <unit id="File"><segment><source>File</source><target state="translated">文件</target></segment></unit>
+    <unit id="View"><segment><source>View</source><target state="translated">查看</target></segment></unit>
+    <unit id="Editor"><segment><source>Editor</source><target state="translated">编辑器</target></segment></unit>
+    <unit id="OpenProject"><segment><source>Open project…</source><target state="translated">打开项目…</target></segment></unit>
+    <unit id="OpenFolder"><segment><source>Open folder…</source><target state="translated">打开文件夹…</target></segment></unit>
+    <unit id="CloseProject"><segment><source>Close project</source><target state="translated">关闭项目</target></segment></unit>
+    <unit id="Save"><segment><source>Save</source><target state="translated">保存</target></segment></unit>
+    <unit id="Exit"><segment><source>Exit</source><target state="translated">退出</target></segment></unit>
+    <unit id="OpenProjectFileTypes"><segment><source>C# solution or project</source><target state="translated">C# 解决方案或项目</target></segment></unit>
+    <unit id="ImportProject"><segment><source>Import project…</source><target state="translated">导入项目…</target></segment></unit>
+    <unit id="Open"><segment><source>Open</source><target state="translated">打开</target></segment></unit>
+    <unit id="Remove"><segment><source>Remove</source><target state="translated">移除</target></segment></unit>
+    <unit id="LastOpened"><segment><source>Last opened</source><target state="translated">最近打开</target></segment></unit>
+    <unit id="NeverOpened"><segment><source>Not opened yet</source><target state="translated">尚未打开</target></segment></unit>
+    <unit id="OpenFailed"><segment><source>{0} could not be opened: {1}</source><target state="translated">无法打开 {0}：{1}</target></segment></unit>
+    <unit id="Close"><segment><source>Close</source><target state="translated">关闭</target></segment></unit>
+    <unit id="RecentProjects"><segment><source>Recent projects</source><target state="translated">最近的项目</target></segment></unit>
+    <unit id="NoProjectsTitle"><segment><source>No projects yet</source><target state="translated">还没有项目</target></segment></unit>
+    <unit id="NoProjectsDescription"><segment><source>Import a C# solution, a project file or a folder to find it here later.</source><target state="translated">导入一个 C# 解决方案、项目文件或文件夹，之后就能在这里找到它。</target></segment></unit>
+    <unit id="NoProjectTitle"><segment><source>No project open</source><target state="translated">未打开项目</target></segment></unit>
+    <unit id="NoProjectDescription"><segment><source>Open a C# solution, a project file or a folder to browse its files and edit them with the language server.</source><target state="translated">打开一个 C# 解决方案、项目文件或文件夹，浏览其中的文件，并在语言服务器的支持下编辑它们。</target></segment></unit>
+    <unit id="NoDocumentsTitle"><segment><source>No file open</source><target state="translated">未打开文件</target></segment></unit>
+    <unit id="NoDocumentsDescription"><segment><source>Choose a file in the Explorer to open it in the editor.</source><target state="translated">在资源管理器中选择一个文件，在编辑器中打开它。</target></segment></unit>
+    <unit id="FileNotEditable"><segment><source>{0} cannot be opened in the editor.</source><target state="translated">无法在编辑器中打开 {0}。</target></segment></unit>
+    <unit id="LanguageServerStarting"><segment><source>Starting the C# language server…</source><target state="translated">正在启动 C# 语言服务器…</target></segment></unit>
+    <unit id="LanguageServerRunning"><segment><source>C# language server: {0} {1}</source><target state="translated">C# 语言服务器：{0} {1}</target></segment></unit>
+    <unit id="LanguageServerMissing"><segment><source>The C# language server was not found, so diagnostics and completion are off. Install csharp-ls with dotnet tool install -g csharp-ls, or set its path in Settings.</source><target state="translated">未找到 C# 语言服务器，诊断和补全不可用。请用 dotnet tool install -g csharp-ls 安装 csharp-ls，或在设置中填写它的路径。</target></segment></unit>
+    <unit id="LanguageServerExited"><segment><source>The C# language server exited. Diagnostics and completion are off.</source><target state="translated">C# 语言服务器已退出，诊断和补全不可用。</target></segment></unit>
+    <unit id="LanguageServerPath"><segment><source>C# language server</source><target state="translated">C# 语言服务器</target></segment></unit>
+    <unit id="LanguageServerPathDescription"><segment><source>The language server to start and its arguments. Leave empty to use csharp-ls from PATH or from the .NET tools folder.</source><target state="translated">要启动的语言服务器及其参数。留空则使用 PATH 或 .NET tools 目录中的 csharp-ls。</target></segment></unit>
+    <unit id="UnsavedChangesTitle"><segment><source>Save changes?</source><target state="translated">保存更改？</target></segment></unit>
+    <unit id="UnsavedChangesMessage"><segment><source>{0} has unsaved changes.</source><target state="translated">{0} 有未保存的更改。</target></segment></unit>
+    <unit id="Discard"><segment><source>Discard</source><target state="translated">放弃</target></segment></unit>
+    <unit id="Cancel"><segment><source>Cancel</source><target state="translated">取消</target></segment></unit>
+    <unit id="SaveFailed"><segment><source>{0} could not be saved: {1}</source><target state="translated">无法保存 {0}：{1}</target></segment></unit>
+    <unit id="ExpandAll"><segment><source>Expand all</source><target state="translated">展开全部</target></segment></unit>
+    <unit id="CollapseAll"><segment><source>Collapse all</source><target state="translated">收起全部</target></segment></unit>
+    <unit id="EditorSettings"><segment><source>Editor settings</source><target state="translated">编辑器设置</target></segment></unit>
+    <unit id="EditorSettingsDescription"><segment><source>How the code editor looks and saves.</source><target state="translated">代码编辑器的外观与保存方式。</target></segment></unit>
+    <unit id="AutoSave"><segment><source>Auto save</source><target state="translated">自动保存</target></segment></unit>
+    <unit id="AutoSaveDescription"><segment><source>Save the file on its own shortly after typing stops.</source><target state="translated">停止输入后稍候自动保存文件。</target></segment></unit>
+    <unit id="EditorFont"><segment><source>Editor font</source><target state="translated">编辑器字体</target></segment></unit>
+    <unit id="FontDefault"><segment><source>Default</source><target state="translated">默认</target></segment></unit>
+    <unit id="EditorFontSize"><segment><source>Font size</source><target state="translated">字号</target></segment></unit>
+    <unit id="EditorFontWeight"><segment><source>Font weight</source><target state="translated">字重</target></segment></unit>
+    <unit id="FontWeightNormal"><segment><source>Normal</source><target state="translated">常规</target></segment></unit>
+    <unit id="FontWeightMedium"><segment><source>Medium</source><target state="translated">中等</target></segment></unit>
+    <unit id="FontWeightSemiBold"><segment><source>Semi bold</source><target state="translated">半粗</target></segment></unit>
+    <unit id="FontWeightBold"><segment><source>Bold</source><target state="translated">粗体</target></segment></unit>
+    <unit id="EditorLineSpacing"><segment><source>Line spacing</source><target state="translated">行间距</target></segment></unit>
+    <unit id="EditorLineSpacingDescription"><segment><source>How far apart the editor's lines sit, as a multiple of the font size (the editor's own default is 1.35).</source><target state="translated">编辑器行与行之间的距离，按字号的倍数计算（编辑器默认 1.35）。</target></segment></unit>
   </file>
 </xliff>

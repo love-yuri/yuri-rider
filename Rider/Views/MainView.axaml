@@ -7,108 +7,122 @@
              xmlns:vm="using:Rider.ViewModels"
              x:Class="Rider.Views.MainView"
              x:DataType="vm:MainViewModel">
+    <UserControl.KeyBindings>
+        <!-- The editor takes every other key; these two are the app's. -->
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+O" Command="{Binding OpenProjectCommand}" />
+    </UserControl.KeyBindings>
     <UserControl.Styles>
-        <!-- On the icon rail the header and footer keep only their leading part (logo, avatar); the rest fades. -->
-        <Style Selector="arc|Sidebar :is(Control).rail-fade">
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="arc|Sidebar:collapsed :is(Control).rail-fade">
-            <Setter Property="Opacity" Value="0" />
-        </Style>
-        <Style Selector="arc|Sidebar:motion-full :is(Control).rail-fade">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="arc|Button.panel-toggle">
+        <!-- An icon-only button of a bar: the main menu's trigger and the X of a panel. -->
+        <Style Selector="arc|Button.icon">
             <Setter Property="Width" Value="32" />
             <Setter Property="Height" Value="32" />
             <Setter Property="MinHeight" Value="0" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="IsPressScaleEnabled" Value="False" />
         </Style>
     </UserControl.Styles>
+    <Grid RowDefinitions="Auto,*">
+        <!-- The top bar: the main menu button at the top left, the app's name, the page or project shown, and the theme switch. -->
+        <Border Height="44"
+                Padding="6,0,10,0"
+                BorderThickness="0,0,0,1"
+                BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+                <!-- The main menu: its trigger is an icon button, and each row is a submenu of commands. -->
+                <arc:DropdownMenu AutomationProperties.Name="{l:AppLangResource MainMenu}">
+                    <arc:DropdownMenu.Trigger>
+                        <arc:Button Classes="icon"
+                                    Variant="Ghost"
+                                    IsPressScaleEnabled="False"
+                                    AutomationProperties.Name="{l:AppLangResource MainMenu}"
+                                    arc:Tooltip.Tip="{l:AppLangResource MainMenu}">
+                            <lucide:LucideIcon Kind="Menu" Size="18" />
+                        </arc:Button>
+                    </arc:DropdownMenu.Trigger>
+                    <arc:MenuEntry Header="{l:AppLangResource File}">
+                        <arc:MenuEntry Header="{l:AppLangResource OpenProject}"
+                                       Icon="{lucide:LucideGeometry FolderOpen}"
+                                       Command="{Binding OpenProjectCommand}" />
+                        <arc:MenuEntry Header="{l:AppLangResource OpenFolder}"
+                                       Icon="{lucide:LucideGeometry Folder}"
+                                       Command="{Binding OpenFolderCommand}" />
+                        <arc:MenuEntry Header="{l:AppLangResource CloseProject}"
+                                       Icon="{lucide:LucideGeometry FolderMinus}"
+                                       Command="{Binding CloseProjectCommand}" />
+                        <arc:MenuEntry Header="{l:AppLangResource Save}"
+                                       Icon="{lucide:LucideGeometry Save}"
+                                       InputGesture="Ctrl+S"
+                                       HasSeparatorBefore="True"
+                                       Command="{Binding SaveCommand}" />
+                        <arc:MenuEntry Header="{l:AppLangResource Exit}"
+                                       Icon="{lucide:LucideGeometry LogOut}"
+                                       HasSeparatorBefore="True"
+                                       Command="{Binding ExitCommand}" />
+                    </arc:MenuEntry>
+                    <arc:MenuEntry Header="{l:AppLangResource View}">
+                        <arc:MenuEntry Header="{l:AppLangResource Home}"
+                                       Icon="{lucide:LucideGeometry House}"
+                                       Command="{Binding ShowPageCommand}"
+                                       CommandParameter="home" />
+                        <arc:MenuEntry Header="{l:AppLangResource Projects}"
+                                       Icon="{lucide:LucideGeometry FolderKanban}"
+                                       Command="{Binding ShowPageCommand}"
+                                       CommandParameter="projects" />
+                        <arc:MenuEntry Header="{l:AppLangResource Editor}"
+                                       Icon="{lucide:LucideGeometry CodeXml}"
+                                       Command="{Binding ShowPageCommand}"
+                                       CommandParameter="editor" />
+                        <arc:MenuEntry Header="{l:AppLangResource Explorer}"
+                                       Icon="{lucide:LucideGeometry PanelLeft}"
+                                       ToggleType="CheckBox"
+                                       IsChecked="{Binding Workspace.IsExplorerVisible}"
+                                       HasSeparatorBefore="True" />
+                        <arc:MenuEntry Header="{l:AppLangResource Output}"
+                                       Icon="{lucide:LucideGeometry PanelBottom}"
+                                       ToggleType="CheckBox"
+                                       IsChecked="{Binding Workspace.IsOutputVisible}" />
+                        <arc:MenuEntry Header="{l:AppLangResource Settings}"
+                                       Icon="{lucide:LucideGeometry Settings}"
+                                       Command="{Binding ShowPageCommand}"
+                                       CommandParameter="settings"
+                                       HasSeparatorBefore="True" />
+                    </arc:MenuEntry>
+                </arc:DropdownMenu>
+                <TextBlock Grid.Column="1"
+                           Text="Rider"
+                           VerticalAlignment="Center"
+                           FontWeight="Medium"
+                           Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding Title}"
+                           VerticalAlignment="Center"
+                           Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+                <arc:ThemeSwitcher Grid.Column="3" IsIconOnly="True" />
+            </Grid>
+        </Border>
 
-    <DockPanel ClipToBounds="True">
-        <!-- The navigation. Every row's Key names a page in Navigation/AppPages.cs; choosing a row shows that page.
-             The rail toggle lives in the top bar, so the sidebar's own collapse button is hidden. Cmd+B / Ctrl+B
-             inside the sidebar toggles it as well. -->
-        <arc:Sidebar x:Name="Nav"
-                     DockPanel.Dock="Left"
-                     IsCollapseButtonVisible="False"
-                     ResizeMode="Overlay"
-                     SelectedKey="{Binding SelectedKey}">
-            <arc:Sidebar.Header>
-                <StackPanel Orientation="Horizontal" Spacing="10" Margin="6,0,0,0">
-                    <Border Width="28"
-                            Height="28"
-                            CornerRadius="8"
-                            Background="{arc:ArcDesignTokenResource Foreground}">
-                        <lucide:LucideIcon Kind="Sparkles"
-                                           Size="14"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           Foreground="{arc:ArcDesignTokenResource Background}" />
-                    </Border>
-                    <TextBlock Classes="rail-fade"
-                               Text="Rider"
-                               VerticalAlignment="Center"
-                               FontWeight="Medium"
-                               Foreground="{arc:ArcDesignTokenResource Foreground}" />
-                </StackPanel>
-            </arc:Sidebar.Header>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <!-- The icon bar: the app's pages, one icon each. It is the Arc sidebar kept as its rail (64px); every icon
+                 says its page in a tooltip, and choosing one shows the page (its Key names a page in Navigation/AppPages.cs). -->
+            <arc:Sidebar x:Name="Nav"
+                         IsCollapseButtonVisible="False"
+                         IsCollapsed="True"
+                         ResizeMode="Push"
+                         SelectedKey="{Binding SelectedKey}">
+                <arc:SidebarSection>
+                    <arc:SidebarItem Key="home" Label="{l:AppLangResource Home}" Icon="{lucide:LucideGeometry House}" />
+                    <arc:SidebarItem Key="projects" Label="{l:AppLangResource Projects}"
+                                     Icon="{lucide:LucideGeometry FolderKanban}" />
+                    <arc:SidebarItem Key="editor" Label="{l:AppLangResource Editor}" Icon="{lucide:LucideGeometry CodeXml}" />
+                </arc:SidebarSection>
+                <arc:SidebarSection>
+                    <arc:SidebarItem Key="settings" Label="{l:AppLangResource Settings}"
+                                     Icon="{lucide:LucideGeometry Settings}" />
+                </arc:SidebarSection>
+            </arc:Sidebar>
 
-            <arc:SidebarSection>
-                <arc:SidebarItem Key="home" Label="{l:AppLangResource Home}" Icon="{lucide:LucideGeometry House}" />
-                <arc:SidebarItem Key="projects" Label="{l:AppLangResource Projects}"
-                                 Icon="{lucide:LucideGeometry FolderKanban}" Badge="3" />
-            </arc:SidebarSection>
-            <arc:SidebarSection>
-                <arc:SidebarItem Key="settings" Label="{l:AppLangResource Settings}"
-                                 Icon="{lucide:LucideGeometry Settings}" />
-            </arc:SidebarSection>
-
-            <arc:Sidebar.Footer>
-                <StackPanel Orientation="Horizontal" Spacing="10" Margin="6,0,0,0">
-                    <arc:Avatar DisplayName="Ada Lovelace" Size="Small" Status="Online" />
-                    <StackPanel Classes="rail-fade" VerticalAlignment="Center">
-                        <TextBlock Text="Ada Lovelace"
-                                   FontSize="{arc:ArcDesignTokenResource TypeSM}"
-                                   Foreground="{arc:ArcDesignTokenResource Foreground}" />
-                        <TextBlock Text="{l:AppLangResource Owner}"
-                                   FontSize="{arc:ArcDesignTokenResource TypeXS}"
-                                   Foreground="{arc:ArcDesignTokenResource TextMuted}" />
-                    </StackPanel>
-                </StackPanel>
-            </arc:Sidebar.Footer>
-        </arc:Sidebar>
-
-        <!-- The page side. PageShift lets it glide with the sidebar's edge while the sidebar opens or folds. -->
-        <Grid RowDefinitions="Auto,*" RenderTransform="{Binding #Nav.PageShift}">
-            <!-- The top bar: the rail toggle, the page title and the light/dark switch. -->
-            <Border Height="52"
-                    Padding="14,0"
-                    BorderThickness="0,0,0,1"
-                    BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                    <arc:Button Classes="panel-toggle"
-                                Variant="Ghost"
-                                AutomationProperties.Name="{l:AppLangResource ToggleSidebar}"
-                                Click="OnToggleSidebar">
-                        <lucide:LucideIcon Kind="PanelLeft" Size="16" />
-                    </arc:Button>
-                    <TextBlock Grid.Column="1"
-                               Text="{Binding Title}"
-                               VerticalAlignment="Center"
-                               FontWeight="Medium"
-                               Foreground="{arc:ArcDesignTokenResource Foreground}" />
-                    <arc:ThemeSwitcher Grid.Column="2" IsIconOnly="True" />
-                </Grid>
-            </Border>
-            <nav:PageHost x:Name="PageView" Grid.Row="1" Page="{Binding CurrentPage}" />
+            <nav:PageHost x:Name="PageView" Grid.Column="1" Page="{Binding CurrentPage}" />
         </Grid>
-    </DockPanel>
+    </Grid>
 </UserControl>
