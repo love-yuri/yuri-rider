@@ -10,3 +10,4 @@ build/
 .cache/
 .tmp/
 /publish/
+/.zcode/plans/plan-sess_*.md
