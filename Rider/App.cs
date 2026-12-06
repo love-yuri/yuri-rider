@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Rider.Controls;
+using Rider.Platform;
 using Rider.Settings;
 using Rider.ViewModels;
 using Rider.Views;
@@ -18,6 +19,8 @@ public class App : Application {
     {
         // The Explorer's tree finds its control theme here (Controls/TreeTheme.axaml), by its type key.
         Resources.MergedDictionaries.Add(new TreeTheme());
+        // The cursors are those of the session's compositor (Platform/SystemCursorTheme.cs); the platform is ready by now.
+        SystemCursors? cursors = SystemCursorTheme.Install();
         // Every theme change (the top bar's switch, the Settings page, your own ArcTheme.Apply calls) is saved.
         AppSettings.Current.TrackTheme();
         switch (ApplicationLifetime) {
@@ -27,6 +30,8 @@ public class App : Application {
                 // The pickers and dialogs the workspace needs are shown in the window.
                 window.DataContext = new MainViewModel(new WorkspaceDialogs(() => window));
                 desktop.MainWindow = window;
+                // Once the window is the main window: the cursors are drawn at its scaling.
+                cursors?.Attach(window);
                 break;
             }
             // A browser page or a phone screen: the content without a window.
