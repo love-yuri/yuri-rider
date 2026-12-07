@@ -57,7 +57,7 @@
                                                 MinSize="160"
                                                 DefaultSize="22"
                                                 Label="{l:AppLangResource Explorer}">
-                                <Grid RowDefinitions="Auto,*">
+                                <Grid RowDefinitions="Auto,Auto,*">
                                     <Border Classes="panel-heading">
                                         <Grid ColumnDefinitions="*,Auto">
                                             <TextBlock Classes="panel-title" Text="{l:AppLangResource Explorer}" />
@@ -89,11 +89,25 @@
                                             </StackPanel>
                                         </Grid>
                                     </Border>
-                                    <!-- The project's files. A folder opens and closes, a file opens in the editor (the
-                                         rows come from the node's data; see Models/ExplorerNode.cs). The tree is
-                                         Controls/TreeView.cs: Arc's tree with a faster open / close motion. -->
+                                    <!-- What the Explorer shows: the projects of the solution, or every file of the root folder (the view is
+                                         the workspace's ExplorerView, whose tree is its Roots). The switch is there when a solution has
+                                         projects to show. -->
+                                    <arc:SegmentedControl Grid.Row="1"
+                                                          Margin="8,0,8,6"
+                                                          AutomationProperties.Name="{l:AppLangResource ExplorerView}"
+                                                          IsVisible="{Binding HasSolution, Mode=OneWay}"
+                                                          SelectedValue="{Binding ExplorerView, Mode=TwoWay}">
+                                        <arc:SegmentedOption Value="{x:Static models:ExplorerViewKind.Solution}"
+                                                             Label="{l:AppLangResource SolutionView}" />
+                                        <arc:SegmentedOption Value="{x:Static models:ExplorerViewKind.Files}"
+                                                             Label="{l:AppLangResource FilesView}" />
+                                    </arc:SegmentedControl>
+                                    <!-- The tree of the view. A folder opens and closes, a file opens in the editor; a XAML file does both at
+                                         once, and its code-behind lies under it (the rows come from the node's data; see
+                                         Models/ExplorerNode.cs). The tree is Controls/TreeView.cs: Arc's tree with a faster open / close
+                                         motion. -->
                                     <controls:TreeView x:Name="ExplorerTree"
-                                                       Grid.Row="1"
+                                                       Grid.Row="2"
                                                        RowHeight="28"
                                                        ItemsSource="{Binding Roots}"
                                                        ChildrenSelector="{x:Static models:ExplorerNode.SelectChildren}"
@@ -115,26 +129,7 @@
                                               CloseTabCommand="{Binding CloseDocumentCommand}">
                                         <arc:Tabs.ItemTemplate>
                                             <DataTemplate x:DataType="vm:DocumentViewModel">
-                                                <!-- The file's name, and its XAML ↔ code-behind pair as a chip one press away,
-                                                     the way Rider shows a file's related files on its tab. -->
-                                                <StackPanel Orientation="Horizontal" Spacing="2">
-                                                    <TextBlock Text="{Binding Title}" Margin="8,0,0,0" VerticalAlignment="Center" />
-                                                    <arc:Button IsVisible="{Binding CounterpartName, Converter={x:Static conv:ObjectConverters.IsNotNull}, Mode=OneWay}"
-                                                                Variant="Ghost"
-                                                                Margin="4,0,8,0"
-                                                                VerticalAlignment="Center"
-                                                                AutomationProperties.Name="{l:AppLangResource OpenRelatedFile}"
-                                                                arc:Tooltip.Tip="{l:AppLangResource OpenRelatedFile}"
-                                                                Click="OnCounterpartClick"
-                                                                Tag="{Binding}">
-                                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                                            <lucide:LucideIcon Kind="CodeXml" Size="12" />
-                                                            <TextBlock Text="{Binding CounterpartName}"
-                                                                       FontSize="{arc:ArcDesignTokenResource TypeXS}"
-                                                                       Foreground="{arc:ArcDesignTokenResource TextMuted}" />
-                                                        </StackPanel>
-                                                    </arc:Button>
-                                                </StackPanel>
+                                                <TextBlock Text="{Binding Title}" Margin="8,0" VerticalAlignment="Center" />
                                             </DataTemplate>
                                         </arc:Tabs.ItemTemplate>
                                     </arc:Tabs>

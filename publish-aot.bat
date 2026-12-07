@@ -5,11 +5,11 @@ setlocal
 pushd "%~dp0"
 
 echo Publishing Native AOT for win-x64...
-dotnet publish "%~dp0\AvaloniaAot\AvaloniaAot.csproj" ^
+dotnet publish "%~dp0\Rider\Rider.csproj" ^
   --configuration Release ^
   --runtime win-x64 ^
   --self-contained true ^
-  --property:PublishDir="%~dp0publish\"
+  --property:PublishDir="%~dp0publish-aot\"
 
 if errorlevel 1 (
   echo.
@@ -25,7 +25,7 @@ echo %~dp0publish\
 
 echo.
 echo Removing PDB files...
-del /q "%~dp0publish\*.pdb" 2>nul
+del /q "%~dp0publish-aot\*.pdb" 2>nul
 
 echo PDB cleanup completed.
 

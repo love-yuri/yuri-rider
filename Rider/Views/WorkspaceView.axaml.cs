@@ -168,6 +168,10 @@ public partial class WorkspaceView : UserControl {
             case nameof(WorkspaceViewModel.ActiveDocument):
                 ShowActive();
                 break;
+            case nameof(WorkspaceViewModel.RequestedCaret):
+                // Going back or forward arrived at a caret place.
+                ShowRequestedCaret();
+                break;
             case nameof(WorkspaceViewModel.LanguageClient):
                 // A server that came or went: every document is attached to the one there is now.
                 AttachLanguageServer();
@@ -264,6 +268,8 @@ public partial class WorkspaceView : UserControl {
         ApplyFont(editor);
         // What the person types goes into the document, which knows whether that differs from the file.
         editor.TextChanged += (_, _) => document.Text = editor.Text;
+        // Where the caret moves is told to the navigation history, which going back and forward go through.
+        editor.CursorPositionChanged += (_, e) => OnEditorCursorPositionChanged(document, e);
         // Ctrl+click and F12 jump to where the symbol under the cursor is defined. The editor's own jump cannot
         // open another file, so this one reads the cursor it placed and asks the language server itself.
         editor.AddHandler(InputElement.PointerPressedEvent, OnEditorPointerPressed, RoutingStrategies.Tunnel,
@@ -338,6 +344,11 @@ public partial class WorkspaceView : UserControl {
             // The keyboard goes to the shown editor: F12 and typing land where the person is looking.
             if (isActive && host.Children.OfType<CodeEditor>().FirstOrDefault() is { } editor) {
                 editor.Focus();
+                // The document's place in the navigation history is where its caret is (an editor that has no view
+                // yet has no caret place to tell: the first move of its caret tells it).
+                if (_workspace is { } workspace && editor.GetPosition() is { } position) {
+                    workspace.NoteCaret(document, position.LineNumber, position.Column);
+                }
             }
         }
     }
@@ -454,7 +465,19 @@ public partial class WorkspaceView : UserControl {
         }
     }
 
-    /// <summary>Goes to where the symbol under <paramref name="document />'s cursor is defined.</summary>
+    /// <summary>
+    /// Keeps the navigation history up with the caret of the document shown: that place is what going back to the
+    /// document returns to. A place the workspace asked for (a jump, going back or forward) is where the history
+    /// already is, and changes nothing there.
+    /// </summary>
+    private void OnEditorCursorPositionChanged(DocumentViewModel document, CodeEditorCursorPositionChangedEventArgs e)
+    {
+        if (_workspace is { } workspace && ReferenceEquals(workspace.ActiveDocument, document)) {
+            workspace.NoteCaret(document, e.Position.LineNumber, e.Position.Column);
+        }
+    }
+
+    /// <summary>Goes to where the symbol under <paramref name="document" />'s cursor is defined.</summary>
     private async Task JumpFromCursorAsync(DocumentViewModel document)
     {
         if (_workspace is not { } workspace || !_editors.TryGetValue(document, out CodeEditor? editor) ||
@@ -463,52 +486,48 @@ public partial class WorkspaceView : UserControl {
         }
 
         if (await workspace.FindJumpTargetAsync(document, position.LineNumber, position.Column) is { } target) {
-            await JumpToAsync(document, target);
+            await JumpToAsync(target);
         }
     }
 
-    /// <summary>Shows a jump's target: in this editor when it is the same file, else in a tab of its own.</summary>
-    private async Task JumpToAsync(DocumentViewModel from, NavigationTarget target)
+    /// <summary>
+    /// Shows a jump's target: the workspace opens its document and puts the target among the places of its
+    /// navigation history (the place the jump started from stays where it was), then the caret goes to the target.
+    /// </summary>
+    private async Task JumpToAsync(NavigationTarget target)
     {
-        if (_workspace is not { } workspace) {
+        if (_workspace is not { } workspace || await workspace.OpenJumpTargetAsync(target) is not { } document ||
+            !_editors.TryGetValue(document, out CodeEditor? editor)) {
             return;
         }
 
-        DocumentViewModel document = from;
-        // The same file can hold two decompiled sources (see WorkspaceViewModel.OpenFileAsync): the server's URI
-        // tells the tabs apart as much as the path does.
-        if (target.FullPath != from.FullPath || target.ServerUri != from.ServerUri) {
-            await workspace.OpenFileAsync(target.FullPath, target.ServerUri);
-            if (workspace.Documents.FirstOrDefault(open => open.FullPath == target.FullPath && open.ServerUri == target.ServerUri) is not { } opened) {
-                return;
-            }
+        ShowCaret(editor, new TextPosition(target.Line, target.Column));
+    }
 
-            document = opened;
-        }
-
-        if (_editors.TryGetValue(document, out CodeEditor? editor)) {
-            var at = new TextPosition(target.Line, target.Column);
-            // An editor that just opened shows its first frame after this call, and an early position is lost with
-            // it: the position is shown again once the editor has laid out.
-            ShowPosition(editor, at);
-            Dispatcher.UIThread.Post(() => ShowPosition(editor, at), DispatcherPriority.Loaded);
+    /// <summary>Shows the caret place that going back or forward arrived at.</summary>
+    private void ShowRequestedCaret()
+    {
+        if (_workspace?.RequestedCaret is { } request && _editors.TryGetValue(request.Document, out CodeEditor? editor)) {
+            ShowCaret(editor, new TextPosition(request.Line, request.Column));
         }
     }
 
-    /// <summary>Puts the editor's cursor on a jump's target and shows the line around it.</summary>
+    /// <summary>
+    /// Puts the editor's cursor on <paramref name="at" /> and shows the line around it, now and once more after the
+    /// next layout: an editor that just opened shows its first frame after the call, and an early position is lost
+    /// with it.
+    /// </summary>
+    private static void ShowCaret(CodeEditor editor, TextPosition at)
+    {
+        ShowPosition(editor, at);
+        Dispatcher.UIThread.Post(() => ShowPosition(editor, at), DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Puts the editor's cursor on a place and shows the line around it.</summary>
     private static void ShowPosition(CodeEditor editor, TextPosition at)
     {
         editor.SetPosition(at, "api");
         editor.RevealPositionInCenter(at);
         editor.Focus();
-    }
-
-    /// <summary>Opens the other half of the tab's XAML pair: the chip on the tab names it.</summary>
-    private void OnCounterpartClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Control { Tag: DocumentViewModel { CounterpartPath: { } counterpart } } &&
-            _workspace is { } workspace) {
-            _ = workspace.OpenFileAsync(counterpart);
-        }
     }
 }

@@ -106,9 +106,6 @@ public sealed partial class DocumentViewModel : ObservableObject {
     /// </summary>
     public string? CounterpartPath { get; }
 
-    /// <summary>The name of <see cref="CounterpartPath" />: what the tab shows next to the file (null when there is none).</summary>
-    public string? CounterpartName => CounterpartPath is { } path ? System.IO.Path.GetFileName(path) : null;
-
     /// <summary>The tab's label: the file's name, with a mark while there are unsaved changes.</summary>
     public string Title => IsDirty ? $"{Name} *" : Name;
 

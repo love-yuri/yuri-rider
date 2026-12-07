@@ -3,9 +3,9 @@ using System.Text.RegularExpressions;
 namespace Rider.Models;
 
 /// <summary>
-/// The links between a XAML file and its code-behind: which file is the other half of the pair (the tab shows it),
-/// and where in it a name the XAML uses is defined (Ctrl+click on an event attribute or on <c>x:Class</c> jumps
-/// there).
+/// The links between a XAML file and its code-behind: which file is the other half of the pair (the Explorer shows
+/// the code-behind under its XAML file), and where in it a name the XAML uses is defined (Ctrl+click on an event
+/// attribute or on <c>x:Class</c> jumps there).
 /// </summary>
 public static class CodeBehindLinks {
     /// <summary>Whether a file is a XAML document whose code-behind is a file of its own.</summary>
@@ -23,8 +23,10 @@ public static class CodeBehindLinks {
     public static string? CounterpartPath(string fullPath)
     {
         if (fullPath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) {
+            // The file of the same name is the other half only when it is a XAML file (a file of any other kind
+            // can share the name: notes.txt and notes.txt.cs).
             string xaml = fullPath[..^3];
-            if (File.Exists(xaml)) {
+            if (IsXaml(xaml) && File.Exists(xaml)) {
                 return xaml;
             }
 
@@ -41,6 +43,17 @@ public static class CodeBehindLinks {
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// The XAML file a code-behind is shown under in the Explorer: the other half of its pair
+    /// (<c>Foo.axaml.cs</c> → <c>Foo.axaml</c>). Null for a file that is no code-behind, and for one whose XAML
+    /// file is not there.
+    /// </summary>
+    /// <param name="fullPath">The file's full path.</param>
+    public static string? XamlOfCodeBehind(string fullPath)
+    {
+        return fullPath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) ? CounterpartPath(fullPath) : null;
     }
 
     /// <summary>

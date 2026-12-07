@@ -11,3 +11,4 @@ build/
 .tmp/
 /publish/
 /.zcode/plans/plan-sess_*.md
+/publish-aot/

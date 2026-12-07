@@ -109,6 +109,10 @@
     <unit id="EditorLineSpacingDescription"><segment><source>How far apart the editor's lines sit, as a multiple of the font size (the editor's own default is 1.35).</source><target state="translated">编辑器行与行之间的距离，按字号的倍数计算（编辑器默认 1.35）。</target></segment></unit>
     <unit id="InlineDiagnostics"><segment><source>Inline error messages</source><target state="translated">行内错误提示</target></segment></unit>
     <unit id="InlineDiagnosticsDescription"><segment><source>Shows each problem's message at the end of its line, like VS Code's Error Lens. The messages are hidden while code is folded.</source><target state="translated">把每个问题的消息直接显示在出错行末尾（类似 VS Code 的 Error Lens）。代码折叠期间自动隐藏。</target></segment></unit>
-    <unit id="OpenRelatedFile"><segment><source>Open related file</source><target state="translated">打开关联文件</target></segment></unit>
+    <unit id="NavigateBack"><segment><source>Back</source><target state="translated">后退</target></segment></unit>
+    <unit id="NavigateForward"><segment><source>Forward</source><target state="translated">前进</target></segment></unit>
+    <unit id="ExplorerView"><segment><source>Explorer view</source><target state="translated">资源管理器视图</target></segment></unit>
+    <unit id="SolutionView"><segment><source>Solution</source><target state="translated">解决方案</target></segment></unit>
+    <unit id="FilesView"><segment><source>Files</source><target state="translated">文件</target></segment></unit>
   </file>
 </xliff>

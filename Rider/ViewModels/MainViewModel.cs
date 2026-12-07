@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -24,6 +25,8 @@ public sealed partial class MainViewModel : ObservableObject {
     /// <summary>The page shown.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Title))]
+    [NotifyCanExecuteChangedFor(nameof(NavigateBackCommand))]
+    [NotifyCanExecuteChangedFor(nameof(NavigateForwardCommand))]
     public partial AppPage? CurrentPage { get; set; }
 
     /// <summary>The key of the page the icon bar selects; setting it shows that page.</summary>
@@ -35,6 +38,8 @@ public sealed partial class MainViewModel : ObservableObject {
     [NotifyPropertyChangedFor(nameof(Title))]
     [NotifyCanExecuteChangedFor(nameof(CloseProjectCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    [NotifyCanExecuteChangedFor(nameof(NavigateBackCommand))]
+    [NotifyCanExecuteChangedFor(nameof(NavigateForwardCommand))]
     public partial WorkspaceViewModel? Workspace { get; private set; }
 
     public MainViewModel(IWorkspaceDialogs dialogs)
@@ -118,6 +123,32 @@ public sealed partial class MainViewModel : ObservableObject {
     private bool IsProjectOpen()
     {
         return Workspace is not null;
+    }
+
+    /// <summary>Goes back to the place the editor was in before the current one.</summary>
+    [RelayCommand(CanExecute = nameof(CanNavigateBack))]
+    private void NavigateBack()
+    {
+        Workspace?.NavigateBackCommand.Execute(null);
+    }
+
+    /// <summary>Whether the editor can go back: its page shows an open project whose history has a place to go back to.</summary>
+    private bool CanNavigateBack()
+    {
+        return CurrentPage?.Key == AppPages.Editor && Workspace is { CanGoBack: true };
+    }
+
+    /// <summary>Goes forward to the place the editor was in before going back from it.</summary>
+    [RelayCommand(CanExecute = nameof(CanNavigateForward))]
+    private void NavigateForward()
+    {
+        Workspace?.NavigateForwardCommand.Execute(null);
+    }
+
+    /// <summary>Whether the editor can go forward: its page shows an open project whose history has a place to go forward to.</summary>
+    private bool CanNavigateForward()
+    {
+        return CurrentPage?.Key == AppPages.Editor && Workspace is { CanGoForward: true };
     }
 
     /// <summary>Shows the page a menu row names by its key.</summary>
@@ -221,6 +252,27 @@ public sealed partial class MainViewModel : ObservableObject {
         // A key that names no page (a row without one) keeps the current page.
         if (AppPages.Find(value) is { } page) {
             CurrentPage = page;
+        }
+    }
+
+    /// <summary>Follows the project that opened or closed, for what its history lets the editor do.</summary>
+    partial void OnWorkspaceChanged(WorkspaceViewModel? oldValue, WorkspaceViewModel? newValue)
+    {
+        if (oldValue is not null) {
+            oldValue.PropertyChanged -= OnWorkspacePropertyChanged;
+        }
+
+        if (newValue is not null) {
+            newValue.PropertyChanged += OnWorkspacePropertyChanged;
+        }
+    }
+
+    /// <summary>Asks the editor's navigation again whether it can go back and forward: the history of the open project changed.</summary>
+    private void OnWorkspacePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(WorkspaceViewModel.CanGoBack) or nameof(WorkspaceViewModel.CanGoForward)) {
+            NavigateBackCommand.NotifyCanExecuteChanged();
+            NavigateForwardCommand.NotifyCanExecuteChanged();
         }
     }
 }

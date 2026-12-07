@@ -117,5 +117,9 @@ public enum AppLangResourceKind {
     EditorLineSpacingDescription,
     InlineDiagnostics,
     InlineDiagnosticsDescription,
-    OpenRelatedFile
+    NavigateBack,
+    NavigateForward,
+    ExplorerView,
+    SolutionView,
+    FilesView
 }

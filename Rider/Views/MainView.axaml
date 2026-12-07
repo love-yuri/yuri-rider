@@ -23,7 +23,8 @@
         </Style>
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,*">
-        <!-- The top bar: the main menu button at the top left, the app's name, the page or project shown, and the theme switch. -->
+        <!-- The top bar: the main menu button at the top left, the arrows back and forward, the page or project shown,
+             and the theme switch. -->
         <Border Height="44"
                 Padding="6,0,10,0"
                 BorderThickness="0,0,0,1"
@@ -89,11 +90,27 @@
                                        HasSeparatorBefore="True" />
                     </arc:MenuEntry>
                 </arc:DropdownMenu>
-                <TextBlock Grid.Column="1"
-                           Text="Rider"
-                           VerticalAlignment="Center"
-                           FontWeight="Medium"
-                           Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                <!-- Back and forward through the places the editor went through (the documents and the carets' places in
+                     them), like Rider's arrows: they work on the Editor page of an open project, and the mouse's side
+                     buttons do the same (the code-behind). -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+                    <arc:Button Classes="icon"
+                                Variant="Ghost"
+                                Command="{Binding NavigateBackCommand}"
+                                AutomationProperties.Name="{l:AppLangResource NavigateBack}"
+                                arc:Tooltip.Tip="{l:AppLangResource NavigateBack}"
+                                arc:Tooltip.ShowOnDisabled="True">
+                        <lucide:LucideIcon Kind="ArrowLeft" Size="18" />
+                    </arc:Button>
+                    <arc:Button Classes="icon"
+                                Variant="Ghost"
+                                Command="{Binding NavigateForwardCommand}"
+                                AutomationProperties.Name="{l:AppLangResource NavigateForward}"
+                                arc:Tooltip.Tip="{l:AppLangResource NavigateForward}"
+                                arc:Tooltip.ShowOnDisabled="True">
+                        <lucide:LucideIcon Kind="ArrowRight" Size="18" />
+                    </arc:Button>
+                </StackPanel>
                 <TextBlock Grid.Column="2"
                            Text="{Binding Title}"
                            VerticalAlignment="Center"
