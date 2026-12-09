@@ -1,4 +1,4 @@
-# 使用Avalonia构建的Rider
+# 使用Avalonia构建的Yuri.Rider
 
 ## 编写说明
 使用 TKCode.Arc 编写界面代码之前，先阅读 `https://docs.tkcode.si/llms.txt` 再获取你所用每个组件的

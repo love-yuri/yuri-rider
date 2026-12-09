@@ -5,7 +5,7 @@ setlocal
 pushd "%~dp0"
 
 echo Publishing Native AOT for win-x64...
-dotnet publish "%~dp0\Rider\Rider.csproj" ^
+dotnet publish "%~dp0\Yuri.Rider\Yuri.Rider.csproj" ^
   --configuration Release ^
   --runtime win-x64 ^
   --self-contained true ^

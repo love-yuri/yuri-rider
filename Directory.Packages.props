@@ -20,6 +20,6 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
 
-    <!-- TKCode.Arc 不走 NuGet：从与 Rider 平级的 TKCode.Arc 子模块以源码构建（见 Rider/Rider.csproj），版本随子模块的提交。 -->
+    <!-- TKCode.Arc 不走 NuGet：从与 Yuri.Rider 平级的 TKCode.Arc 子模块以源码构建（见 Yuri.Rider/Yuri.Rider.csproj），版本随子模块的提交。 -->
   </ItemGroup>
 </Project>

@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net11.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+        <!-- Platform/HyprCursorLibrary.cs reads hyprcursor's images through pointers. -->
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+        <!-- The .NET 11 SDK's optimized AOT publish drops Avalonia's compiled XAML ("No precompiled XAML found" at start). -->
+        <UseOptimizedPublish>false</UseOptimizedPublish>
+    </PropertyGroup>
+
+    <!-- 仅发布时aot -->
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <PublishAot>true</PublishAot>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Arc is built against this exact Avalonia version; keep every Avalonia package on it. -->
+        <PackageReference Include="Avalonia.Desktop" />
+        <PackageReference Include="Avalonia.Fonts.Inter" />
+        <!-- View models: [ObservableProperty] and [RelayCommand] are source-generated, so there is no reflection. -->
+        <PackageReference Include="CommunityToolkit.Mvvm" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- TKCode.Arc 从源码构建：与 Yuri.Rider 平级的 TKCode.Arc 目录是 fork 的子模块，本项目的编辑器
+             定制（字体字重等）改在那里。Arc 的项目都互相以 ProjectReference 相连，所以这里的五个引用必须一起从源码来：与 NuGet 包
+             混用会得到两份同名程序集。 -->
+        <ProjectReference Include="../TKCode.Arc/src/TKCode.Arc/TKCode.Arc.csproj" />
+        <ProjectReference Include="../TKCode.Arc/src/TKCode.Arc.Blocks/TKCode.Arc.Blocks.csproj" />
+        <ProjectReference Include="../TKCode.Arc/src/TKCode.Arc.Editor.Controls/TKCode.Arc.Editor.Controls.csproj" />
+        <ProjectReference Include="../TKCode.Arc/src/TKCode.Arc.Fonts/TKCode.Arc.Fonts.csproj" />
+        <ProjectReference Include="../TKCode.Arc/src/TKCode.Arc.Icons.Lucide/TKCode.Arc.Icons.Lucide.csproj" />
+        <!-- NuGet 包把两个源码生成器作为包内 analyzer 带给使用方；源码引用不会，所以在这里接上（同 Arc 仓库自己的
+             build/Arc.Repository.targets）：Foundation 的生成器给出主题的 x:Class 与本地化目录，Lucide 的生成器只编译用到的图标。 -->
+        <ProjectReference Include="../TKCode.Arc/src/TKCode.Arc.Foundation.Generators/TKCode.Arc.Foundation.Generators.csproj"
+                          OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+        <ProjectReference Include="../TKCode.Arc/src/TKCode.Arc.Icons.Lucide.Generators/TKCode.Arc.Icons.Lucide.Generators.csproj"
+                          OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    </ItemGroup>
+
+    <!-- 两个生成器在包里随 buildTransitive 目标一起分发：下面的 LucideIcon 项与本地化目录靠它们到达生成器。 -->
+    <Import Project="../TKCode.Arc/src/TKCode.Arc.Foundation/buildTransitive/TKCode.Arc.Foundation.targets" />
+    <Import Project="../TKCode.Arc/src/TKCode.Arc.Icons.Lucide/buildTransitive/TKCode.Arc.Icons.Lucide.targets" />
+
+    <ItemGroup>
+        <!-- The Explorer picks file icons at run time from the file's extension (Models/ExplorerNode.cs): they are declared here. -->
+        <LucideIcon Include="FileCode;FileCog;FileJson;FileText;CodeXml;Package" />
+    </ItemGroup>
+</Project>

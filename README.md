@@ -1,4 +1,4 @@
-# Rider
+# Yuri.Rider
 
 使用 Avalonia 与 TKCode.Arc 构建的桌面代码编辑器:打开项目、浏览文件、编辑代码,并由 C# 语言服务器提供
 诊断与语义高亮。外观、语言、编辑器偏好与窗口布局都会记住,下次启动恢复。
@@ -11,7 +11,7 @@
 - 文件树:按文件类型的图标,自动跳过隐藏目录与构建输出(`bin`、`obj`),不跟随符号链接
 - 打开工程后默认展开一层目录,直接看到第一层的文件与文件夹
 - 标题栏的「展开全部 / 收起全部」按钮,批量展开与收起瞬间完成
-- 展开动画约 0.3 秒(行高 0.25 秒弹簧 + 15ms 短错开,见 `Rider/Controls`):不瞬闪,也不拖沓
+- 展开动画约 0.3 秒(行高 0.25 秒弹簧 + 15ms 短错开,见 `Yuri.Rider/Controls`):不瞬闪,也不拖沓
 - 选中文件在编辑器中打开;文件夹点按展开或收起
 - 资源管理器有两种视图,在面板标题下分段切换,默认「解决方案」:只列出 sln / slnx 里的项目(按解决方案中的
   顺序),项目节点下先放项目文件,再放项目目录里的内容;项目内外命中 `.gitignore` 的文件和目录都不显示(规则从
@@ -78,28 +78,28 @@
 需要 .NET 11 SDK(见 `global.json`)。TKCode.Arc 以 git 子模块引入,克隆时要带上它:
 
 ```bash
-git clone --recurse-submodules <repo>              # 或克隆后执行 git submodule update --init
-dotnet run --project Rider                          # 调试运行
-dotnet build Rider/Rider.csproj                     # 只构建 app 及其依赖到的 Arc 项目(net11.0)
-dotnet publish -c Release Rider/Rider.csproj        # 发布(Release 配置开启 NativeAOT)
+git clone --recurse-submodules <repo>                   # 或克隆后执行 git submodule update --init
+dotnet run --project Yuri.Rider                         # 调试运行
+dotnet build Yuri.Rider/Yuri.Rider.csproj               # 只构建 app 及其依赖到的 Arc 项目(net11.0)
+dotnet publish -c Release Yuri.Rider/Yuri.Rider.csproj  # 发布(Release 配置开启 NativeAOT)
 ```
 
 主要依赖:Avalonia 12.2.1、CommunityToolkit.Mvvm,版本集中定义在 `Directory.Packages.props`。
 
-`Rider.slnx` 只列出 `Rider` 项目。若 IDE 未还原 `TKCode.Arc.Blocks.*`、`TKCode.Arc.Monarch` 等传递引用的
-项目并报 `NETSDK1004: Assets file ... not found`,先在终端运行 `dotnet restore Rider/Rider.csproj`。
+`Yuri.Rider.slnx` 只列出 `Yuri.Rider` 项目。若 IDE 未还原 `TKCode.Arc.Blocks.*`、`TKCode.Arc.Monarch` 等传递引用的
+项目并报 `NETSDK1004: Assets file ... not found`,先在终端运行 `dotnet restore Yuri.Rider/Yuri.Rider.csproj`。
 
-### TKCode.Arc 源码依赖(仓库根目录的 `TKCode.Arc/`,与 `Rider/` 平级)
+### TKCode.Arc 源码依赖(仓库根目录的 `TKCode.Arc/`,与 `Yuri.Rider/` 平级)
 
-TKCode.Arc 不走 NuGet:与 `Rider/` 平级的 `TKCode.Arc/` 是它的 fork 子模块,版本以主仓库记录的提交为准,
-`Rider/Rider.csproj` 直接引用其中的项目。本项目的编辑器定制改在 fork 里,上游有对应的公开接口后可以撤回:
+TKCode.Arc 不走 NuGet:与 `Yuri.Rider/` 平级的 `TKCode.Arc/` 是它的 fork 子模块,版本以主仓库记录的提交为准,
+`Yuri.Rider/Yuri.Rider.csproj` 直接引用其中的项目。本项目的编辑器定制改在 fork 里,上游有对应的公开接口后可以撤回:
 
 - 编辑器 typeface 跟随 `FontWeight` / `FontStyle`(`CodeEditorView.UpdateFont`,正文、行号、小地图、
   补全列表与内联建议一致);上游只画 Regular
 - Arc 的项目互相以 ProjectReference 相连,所以用到的五个包(TKCode.Arc、Blocks、Editor.Controls、Fonts、
   Icons.Lucide)必须一起从源码引用,与 NuGet 包混用会得到两份同名程序集
 - NuGet 包随 buildTransitive 目标分发的两个源码生成器(Foundation 的主题 / 本地化目录生成器、Lucide 的
-  图标裁剪生成器)在 `Rider.csproj` 里手动接成 analyzer,并导入各自的 buildTransitive 目标
+  图标裁剪生成器)在 `Yuri.Rider.csproj` 里手动接成 analyzer,并导入各自的 buildTransitive 目标
 
 同步上游时在子模块里取新的提交(或把定制的提交变基过去),再在主仓库提交新的子模块指针。
 
@@ -107,12 +107,12 @@ TKCode.Arc 不走 NuGet:与 `Rider/` 平级的 `TKCode.Arc/` 是它的 fork 子�
 
 | 目录 | 内容 |
 | --- | --- |
-| `Rider/Pages` | 首页、项目页、设置页 |
-| `Rider/Views` | 主窗口、工作区(资源管理器 + 编辑器 + 输出面板) |
-| `Rider/ViewModels` | 各页面与工作区的视图模型 |
-| `Rider/Controls` | 移植自 Arc 的 TreeView(展开动效更快)、行内错误层与编辑器几何计算 |
-| `Rider/Lsp` | C# 语言服务器的查找、启动、连接与消息线路上的诊断 / 跳转 |
-| `Rider/Settings` | 设置模型与持久化 |
-| `Rider/Localization` | 界面文本(en-US / zh-CN / zh-TW) |
-| `Rider/Models` | 项目、文件树节点、编辑器字体等模型 |
-| `TKCode.Arc` | TKCode.Arc 的 fork 子模块,与 `Rider/` 平级(源码依赖,编辑器定制在这里) |
+| `Yuri.Rider/Pages` | 首页、项目页、设置页 |
+| `Yuri.Rider/Views` | 主窗口、工作区(资源管理器 + 编辑器 + 输出面板) |
+| `Yuri.Rider/ViewModels` | 各页面与工作区的视图模型 |
+| `Yuri.Rider/Controls` | 移植自 Arc 的 TreeView(展开动效更快)、行内错误层与编辑器几何计算 |
+| `Yuri.Rider/Lsp` | C# 语言服务器的查找、启动、连接与消息线路上的诊断 / 跳转 |
+| `Yuri.Rider/Settings` | 设置模型与持久化 |
+| `Yuri.Rider/Localization` | 界面文本(en-US / zh-CN / zh-TW) |
+| `Yuri.Rider/Models` | 项目、文件树节点、编辑器字体等模型 |
+| `TKCode.Arc` | TKCode.Arc 的 fork 子模块,与 `Yuri.Rider/` 平级(源码依赖,编辑器定制在这里) |
