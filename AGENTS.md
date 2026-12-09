@@ -1,7 +1,7 @@
 # 使用Avalonia构建的Yuri.Rider
 
 ## 编写说明
-使用 TKCode.Arc 编写界面代码之前，先阅读 `https://docs.tkcode.si/llms.txt` 再获取你所用每个组件的
+使用 TKCode.Arc 编写界面代码之前，gallery/TKCode.Arc.Gallery/Docs 与 .../Demos 再获取你所用每个组件的
 Markdown 页面，并且只使用其 API 参考中列出的属性与事件。
 
 ## 代码样式
