@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <AssemblyName>Yuri.Rider.Editor.Engine</AssemblyName>
+        <!-- The engine has its own namespace: its type names (Selection, Token, Command, ...) would collide with Avalonia
+             and with the controls (Yuri.Rider.Editor). -->
+        <RootNamespace>Yuri.Rider.Editor.Engine</RootNamespace>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>latest</LangVersion>
+        <WarningsAsErrors>Nullable</WarningsAsErrors>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+        <IsTrimmable>true</IsTrimmable>
+        <IsAotCompatible>true</IsAotCompatible>
+    </PropertyGroup>
+</Project>

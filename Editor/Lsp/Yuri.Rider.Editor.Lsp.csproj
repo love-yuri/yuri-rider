@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <AssemblyName>Yuri.Rider.Editor.Lsp</AssemblyName>
+        <RootNamespace>Yuri.Rider.Editor.Lsp</RootNamespace>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>latest</LangVersion>
+        <WarningsAsErrors>Nullable</WarningsAsErrors>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+        <IsTrimmable>true</IsTrimmable>
+        <IsAotCompatible>true</IsAotCompatible>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../Engine/Yuri.Rider.Editor.Engine.csproj" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <AssemblyName>Yuri.Rider.Editor</AssemblyName>
+        <RootNamespace>Yuri.Rider.Editor</RootNamespace>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>latest</LangVersion>
+        <WarningsAsErrors>Nullable</WarningsAsErrors>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+        <IsTrimmable>true</IsTrimmable>
+        <IsAotCompatible>true</IsAotCompatible>
+        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Avalonia" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="../Engine/Yuri.Rider.Editor.Engine.csproj" />
+        <ProjectReference Include="../Lsp/Yuri.Rider.Editor.Lsp.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <!-- The editor's own font (SIL OFL 1.1, Vercel; Assets/Fonts/GeistMono/OFL.txt), registered by CodeEditor. -->
+        <AvaloniaResource Include="Assets/Fonts/GeistMono/*.ttf" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,159 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:editor="using:Yuri.Rider.Editor">
+    <!--
+        The code editor's theme: its palette and its control theme. Include it once from the application's styles:
+            <StyleInclude Source="avares://Yuri.Rider.Editor/Themes/EditorTheme.axaml" />
+        The palette follows the theme variant (Light and Dark); a host restyles the editor by defining any of these
+        keys in resources of its own, above the editor. The syntax colors are Monaco's (vs, vs-dark) after the variant.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="EditorBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="EditorSurface" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="EditorSurfaceRaised" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="EditorSurfaceMuted" Color="#F8F8F8" />
+                    <SolidColorBrush x:Key="EditorForeground" Color="#0B0B0B" />
+                    <SolidColorBrush x:Key="EditorTextSecondary" Color="#585858" />
+                    <SolidColorBrush x:Key="EditorTextMuted" Color="#7D7D7D" />
+                    <SolidColorBrush x:Key="EditorBorder" Color="#E9E9E9" />
+                    <SolidColorBrush x:Key="EditorBorderSubtle" Color="#F3F3F3" />
+                    <SolidColorBrush x:Key="EditorBorderStrong" Color="#C4C4C4" />
+                    <SolidColorBrush x:Key="EditorAccent" Color="#353535" />
+                    <SolidColorBrush x:Key="EditorAccentSubtle" Color="#1A353535" />
+                    <SolidColorBrush x:Key="EditorDanger" Color="#CD1526" />
+                    <SolidColorBrush x:Key="EditorDangerSubtle" Color="#1FCD1526" />
+                    <SolidColorBrush x:Key="EditorWarning" Color="#AA6B00" />
+                    <SolidColorBrush x:Key="EditorInfo" Color="#0562EF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="EditorBackground" Color="#141414" />
+                    <SolidColorBrush x:Key="EditorSurface" Color="#191919" />
+                    <SolidColorBrush x:Key="EditorSurfaceRaised" Color="#1F1F1F" />
+                    <SolidColorBrush x:Key="EditorSurfaceMuted" Color="#242424" />
+                    <SolidColorBrush x:Key="EditorForeground" Color="#F2F2F2" />
+                    <SolidColorBrush x:Key="EditorTextSecondary" Color="#B4B4B4" />
+                    <SolidColorBrush x:Key="EditorTextMuted" Color="#8C8C8C" />
+                    <SolidColorBrush x:Key="EditorBorder" Color="#2B2B2B" />
+                    <SolidColorBrush x:Key="EditorBorderSubtle" Color="#222222" />
+                    <SolidColorBrush x:Key="EditorBorderStrong" Color="#484848" />
+                    <SolidColorBrush x:Key="EditorAccent" Color="#BEBEBE" />
+                    <SolidColorBrush x:Key="EditorAccentSubtle" Color="#21BEBEBE" />
+                    <SolidColorBrush x:Key="EditorDanger" Color="#FF817A" />
+                    <SolidColorBrush x:Key="EditorDangerSubtle" Color="#29FF817A" />
+                    <SolidColorBrush x:Key="EditorWarning" Color="#FFB90F" />
+                    <SolidColorBrush x:Key="EditorInfo" Color="#6BA3FF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- What does not depend on the appearance. -->
+            <FontFamily x:Key="EditorFontFamily">fonts:GeistMono#Geist Mono, SF Mono, Menlo, Cascadia Mono, Consolas, DejaVu Sans Mono, Courier New, $Default</FontFamily>
+            <x:Double x:Key="EditorFontSize">14</x:Double>
+            <x:Double x:Key="EditorLineHeightRatio">1.35</x:Double>
+            <Thickness x:Key="EditorBorderThickness">1</Thickness>
+            <CornerRadius x:Key="EditorCornerRadius">8</CornerRadius>
+        </ResourceDictionary>
+        <!-- The control theme, by its type key: a control of its type finds it wherever it is in a tree that has
+             this style included. -->
+        <!--
+            A bordered surface with the editor view in it. The view draws the line numbers, the current line, the
+            selections, the text and the cursors with the brushes set here; the geometry values are Monaco's defaults.
+            ONE SETTER LINE PER VALUE.
+        -->
+        <ControlTheme x:Key="{x:Type editor:CodeEditor}" TargetType="editor:CodeEditor">
+            <Setter Property="Background" Value="{DynamicResource EditorSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource EditorBorder}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource EditorBorderThickness}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource EditorCornerRadius}" />
+            <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+            <Setter Property="FontFamily" Value="{DynamicResource EditorFontFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource EditorFontSize}" />
+            <Setter Property="MinHeight" Value="80" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="editor:CodeEditor">
+                    <Border Name="PART_Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            ClipToBounds="True">
+                        <Panel>
+                            <editor:CodeEditorView Name="PART_View"
+                                                   LineHeightRatio="{DynamicResource EditorLineHeightRatio}"
+                                                   CursorWidth="2"
+                                                   GutterPadding="16"
+                                                   GutterLeadingPadding="12"
+                                                   SelectionBrush="{DynamicResource EditorAccentSubtle}"
+                                                   CursorBrush="{DynamicResource EditorForeground}"
+                                                   LineNumberBrush="{DynamicResource EditorTextMuted}"
+                                                   ActiveLineNumberBrush="{DynamicResource EditorForeground}"
+                                                   CurrentLineBrush="{DynamicResource EditorSurfaceMuted}"
+                                                   IndentGuideWidth="1"
+                                                   IndentGuideBrush="{DynamicResource EditorBorder}"
+                                                   ActiveIndentGuideBrush="{DynamicResource EditorBorderStrong}"
+                                                   ErrorBrush="{DynamicResource EditorDanger}"
+                                                   WarningBrush="{DynamicResource EditorWarning}"
+                                                   InfoBrush="{DynamicResource EditorInfo}"
+                                                   HintBrush="{DynamicResource EditorTextMuted}"
+                                                   MutedBrush="{DynamicResource EditorTextMuted}"
+                                                   WordHighlightBrush="{DynamicResource EditorBorder}"
+                                                   WordHighlightStrongBrush="{DynamicResource EditorAccentSubtle}"
+                                                   SelectionHighlightBrush="{DynamicResource EditorBorder}"
+                                                   BracketMatchBrush="{DynamicResource EditorSurfaceMuted}"
+                                                   BracketMatchBorderBrush="{DynamicResource EditorBorderStrong}"
+                                                   LinkedEditingBrush="{DynamicResource EditorDangerSubtle}"
+                                                   RangeHighlightBrush="{DynamicResource EditorSurfaceMuted}"
+                                                   InlayHintForegroundBrush="{DynamicResource EditorTextMuted}"
+                                                   InlayHintBackgroundBrush="{DynamicResource EditorSurfaceMuted}"
+                                                   GutterGlyphBrush="{DynamicResource EditorTextMuted}"
+                                                   LinkBrush="{DynamicResource EditorAccent}"
+                                                   OverviewRulerWidth="14"
+                                                   MinimapMaxColumn="120"
+                                                   MinimapSliderOpacity="0.12"
+                                                   MinimapSliderHoverOpacity="0.18"
+                                                   MinimapSliderActiveOpacity="0.26"
+                                                   MinimapBackgroundBrush="{TemplateBinding Background}"
+                                                   MinimapSliderBrush="{DynamicResource EditorForeground}"
+                                                   MinimapSelectionBrush="{DynamicResource EditorAccentSubtle}"
+                                                   OverviewRulerCursorBrush="{DynamicResource EditorTextMuted}"
+                                                   OverviewRulerBorderBrush="{DynamicResource EditorBorderSubtle}"
+                                                   FoldBackgroundBrush="{DynamicResource EditorAccentSubtle}"
+                                                   FoldingWidth="18"
+                                                   DropTargetBrush="{DynamicResource EditorForeground}"
+                                                   SelectionAnchorBrush="{DynamicResource EditorAccent}" />
+                            <!-- The screen reader's live regions (CodeEditorAria); nothing to see, and no pointer events. -->
+                            <Panel Name="PART_AriaHost"
+                                   IsHitTestVisible="False" />
+                            <!-- The scroll bars of the host's theme, over the view's right and bottom edges. -->
+                            <ScrollBar Name="PART_VerticalScrollBar"
+                                       Orientation="Vertical"
+                                       Visibility="Auto"
+                                       HorizontalAlignment="Right" />
+                            <ScrollBar Name="PART_HorizontalScrollBar"
+                                       Orientation="Horizontal"
+                                       Visibility="Auto"
+                                       VerticalAlignment="Bottom" />
+                            <!-- What the features show over the view (the completion list). The canvas draws nothing, so
+                                 it takes no pointer event itself: they go to the view under it, and what is put there
+                                 takes the mouse. It must stay hit test visible: what is put on a visual that is not is
+                                 not hit either. -->
+                            <Canvas Name="PART_Overlay">
+                                <editor:SuggestWidget Name="PART_SuggestWidget"
+                                                      Background="{DynamicResource EditorSurfaceRaised}"
+                                                      BorderBrush="{DynamicResource EditorBorderStrong}"
+                                                      ItemForeground="{DynamicResource EditorForeground}"
+                                                      SecondaryForeground="{DynamicResource EditorTextSecondary}"
+                                                      SelectionBrush="{DynamicResource EditorAccentSubtle}"
+                                                      SeparatorBrush="{DynamicResource EditorBorder}"
+                                                      IsVisible="False" />
+                            </Canvas>
+                        </Panel>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+</Styles>

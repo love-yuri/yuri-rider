@@ -4,22 +4,13 @@
   </PropertyGroup>
   <!-- 统一版本依赖 -->
   <ItemGroup>
-    <!-- avalonia官方依赖 -->
+    <!-- avalonia官方依赖（主程序与 Editor/ 下的三个工程共用，版本保持一致） -->
     <PackageVersion Include="Avalonia" Version="12.2.1" />
     <PackageVersion Include="Avalonia.Desktop" Version="12.2.1" />
-    <PackageVersion Include="Avalonia.Skia" Version="12.2.1" />
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.1" />
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.1" />
-    <PackageVersion Include="Avalonia.Controls.DataGrid" Version="12.2.1" />
-    <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
 
     <!-- 第三方依赖 -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-
-    <!-- 依赖注入 -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
-
-    <!-- TKCode.Arc 不走 NuGet：从与 Yuri.Rider 平级的 TKCode.Arc 子模块以源码构建（见 Yuri.Rider/Yuri.Rider.csproj），版本随子模块的提交。 -->
   </ItemGroup>
 </Project>

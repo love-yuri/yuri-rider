@@ -1,3 +1,8 @@
 <Solution>
-    <Project Path="Yuri.Rider/Yuri.Rider.csproj"/>
+    <Folder Name="/Editor/">
+        <Project Path="Editor/Engine/Yuri.Rider.Editor.Engine.csproj" />
+        <Project Path="Editor/Lsp/Yuri.Rider.Editor.Lsp.csproj" />
+        <Project Path="Editor/Controls/Yuri.Rider.Editor.csproj" />
+    </Folder>
+    <Project Path="Yuri.Rider/Yuri.Rider.csproj" />
 </Solution>
