@@ -64,7 +64,7 @@ internal sealed class SystemCursors {
     /// <summary>The windows and popup roots showing the theme, each with its own attachment.</summary>
     private readonly ConditionalWeakTable<TopLevel, SystemCursorAttachment> _attachments = new();
 
-    /// <summary>The theme of this run; null until <see cref="TryCreate" /> made one.</summary>
+    /// <summary>The theme of this run; null until <see cref="TryCreate()" /> made one.</summary>
     public static SystemCursors? Current { get; private set; }
 
     private SystemCursors(HyprCursorLibrary library, nint manager)

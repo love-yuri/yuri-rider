@@ -1,14 +1,78 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:views="using:Yuri.Rider.Views"
-        x:Class="Yuri.Rider.Views.MainWindow"
-        Title="yuri"
-        Width="1120"
-        Height="720"
-        MinWidth="640"
-        MinHeight="440"
-        WindowStartupLocation="CenterScreen">
-    <!-- The desktop window. Everything inside it is MainView (Views/MainView.axaml), so a browser or a phone can show the
-         same content without a window. It inherits this window's DataContext. -->
+<controls:ChromeWindow xmlns="https://github.com/avaloniaui"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:controls="using:Yuri.Rider.Controls"
+                        xmlns:text="using:Yuri.Rider.Localization"
+                        xmlns:vm="using:Yuri.Rider.ViewModels"
+                        xmlns:views="using:Yuri.Rider.Views"
+                        x:Class="Yuri.Rider.Views.MainWindow"
+                        x:DataType="vm:MainViewModel"
+                        Title="Yuri.Rider"
+                        Width="1120"
+                        Height="720"
+                        MinWidth="640"
+                        MinHeight="440"
+                        WindowStartupLocation="CenterScreen"
+                        Background="{DynamicResource EditorBackground}">
+    <!--
+        The desktop window, with a title bar of its own instead of the system's (Controls/TitleBar, as Arc's window): the
+        client area reaches the top of the window, and the bar drawn there moves it and holds its caption buttons. At the
+        bar's left is the main menu's button, then Back and Forward through the places the caret was; its title is the
+        project that is open. Everything under the bar is MainView (Views/MainView.axaml). Both take the window's
+        DataContext, the main view model.
+    -->
+    <controls:ChromeWindow.TitleBar>
+        <controls:TitleBar Title="{Binding Title}">
+            <controls:TitleBar.LeftContent>
+                <StackPanel Orientation="Horizontal"
+                            Spacing="2">
+                    <!--
+                        The main menu (Controls/Menus/DropdownMenu.cs), its look after Apple's Human Interface Guidelines
+                        (Controls/Menus/MenuSurfaceTheme.axaml). Its trigger is the ghost button of the frame with the
+                        hamburger glyph, which keeps its pressed look while the menu is open; the button is there from the
+                        start, so the settings are reached without a project too. The menu opens under the button with its
+                        start lined up (Arc lines up the end, for a trigger at the right of a toolbar), and its rows are:
+                        文件 opens its submenu (打开项目…), a hairline, then 设置. A click on the button toggles the menu;
+                        Enter, Space or ArrowDown on it open the menu on its first row, and Escape closes it and returns
+                        focus to the button. The rows run the main view model's commands.
+                    -->
+                    <controls:DropdownMenu Alignment="Start">
+                        <controls:DropdownMenu.Trigger>
+                            <Button Theme="{StaticResource ChromeButton}"
+                                    ToolTip.Tip="{x:Static text:AppText.MainMenu}"
+                                    AutomationProperties.Name="{x:Static text:AppText.MainMenu}">
+                                <!-- Rider's hamburger, three bars 16 wide, in the middle of its 24 slot. -->
+                                <controls:Glyph Data="{x:Static controls:Icons.Menu}"
+                                                Size="24"
+                                                StrokeThickness="1" />
+                            </Button>
+                        </controls:DropdownMenu.Trigger>
+                        <controls:MenuEntry Header="{x:Static text:AppText.MenuFile}">
+                            <controls:MenuEntry Header="{x:Static text:AppText.OpenProject}"
+                                                Command="{Binding OpenProjectCommand}" />
+                        </controls:MenuEntry>
+                        <controls:MenuEntrySeparator />
+                        <controls:MenuEntry Header="{x:Static text:AppText.Settings}"
+                                            Command="{Binding OpenSettingsCommand}" />
+                    </controls:DropdownMenu>
+                    <!--
+                        Back and Forward through the history of where the caret was (the mouse's side buttons do the same): the
+                        commands are the open project's; without one the buttons are disabled.
+                    -->
+                    <Button Theme="{StaticResource ChromeButton}"
+                            Command="{Binding Workspace.GoBackCommand}"
+                            ToolTip.Tip="{x:Static text:AppText.NavigateBack}"
+                            AutomationProperties.Name="{x:Static text:AppText.NavigateBack}">
+                        <controls:Glyph Data="{x:Static controls:Icons.ChevronLeft}" />
+                    </Button>
+                    <Button Theme="{StaticResource ChromeButton}"
+                            Command="{Binding Workspace.GoForwardCommand}"
+                            ToolTip.Tip="{x:Static text:AppText.NavigateForward}"
+                            AutomationProperties.Name="{x:Static text:AppText.NavigateForward}">
+                        <controls:Glyph Data="{x:Static controls:Icons.ChevronRight}" />
+                    </Button>
+                </StackPanel>
+            </controls:TitleBar.LeftContent>
+        </controls:TitleBar>
+    </controls:ChromeWindow.TitleBar>
     <views:MainView />
-</Window>
+</controls:ChromeWindow>

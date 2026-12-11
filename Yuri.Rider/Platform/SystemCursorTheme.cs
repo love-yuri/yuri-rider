@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
-using Avalonia.Controls.Primitives;
 using Avalonia.Styling;
 
 namespace Yuri.Rider.Platform;
@@ -27,12 +26,9 @@ internal static class SystemCursorTheme {
         }
 
         // Menus, tooltips and the like open in popups, each with a root of its own that the app is not told about. A
-        // root itself takes no application style, but the presenter it shows its content through does: the first style
+        // root itself takes no application style, but the presenter it shows its content through does: the style
         // reaches the presenter of every root, the popups' included, and it asks for the theme on its root.
         SetOn(application, selectors => selectors.OfType<ContentPresenter>());
-        // Arc shows its popups as overlays of the window instead of in roots of their own. The host of such a popup
-        // takes the popup's pointer events, and they stop there: the second style gives the host the theme's handlers.
-        SetOn(application, selectors => selectors.OfType<OverlayPopupHost>());
         return cursors;
     }
 

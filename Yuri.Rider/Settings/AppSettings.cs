@@ -1,19 +1,16 @@
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Media;
-using Yuri.Rider.Models;
-using TKCode.Arc;
 
 namespace Yuri.Rider.Settings;
 
 /// <summary>
-/// The preferences kept between runs: on the desktop in <c>settings.json</c> under the user's application data folder
-/// (<see cref="DefaultPath" />), elsewhere wherever <see cref="Store" /> puts them. They are read once, the first time
-/// <see cref="Current" /> is used, and written after every change. To keep something else, add a property and call
-/// <see cref="Save" /> when it changes.
+/// What the app keeps between runs: where its window was, and how the editors show their text
+/// (<see cref="EditorSettings" />). On the desktop it lies in <c>settings.json</c> under the user's application data
+/// folder (<see cref="DefaultPath" />), elsewhere wherever <see cref="Store" /> puts it. It is read once, the first
+/// time <see cref="Current" /> is used, and written after every change; what an older version of the app kept there
+/// is ignored.
 /// </summary>
 public sealed class AppSettings {
     private static AppSettings? s_current;
@@ -32,58 +29,24 @@ public sealed class AppSettings {
 
     /// <summary>
     /// Where the settings are read from and written to: <see cref="DefaultPath" /> unless a host sets another store
-    /// before the app is built (a browser host keeps them in the page's local storage, tests in memory).
+    /// before the app is built (tests keep them in memory).
     /// </summary>
     public static ISettingsStore Store { get; set; } = new FileSettingsStore(DefaultPath);
-
-    /// <summary>Light, dark, or following the system.</summary>
-    public ArcAppearance Appearance { get; set; } = ArcAppearance.System;
-
-    /// <summary>The accent seed (<c>#AARRGGBB</c>), or null for the accent the app was created with.</summary>
-    public string? Accent { get; set; }
-
-    /// <summary>The language chosen on the Settings page (a BCP 47 tag), or null for the one the app starts with.</summary>
-    public string? Language { get; set; }
-
-    /// <summary>The projects of the Projects page, most recent first.</summary>
-    public List<ProjectEntry> Projects { get; set; } = [];
-
-    /// <summary>
-    /// The C# language server to start, with its arguments; null or empty for a csharp-ls on PATH or in the .NET tools
-    /// folder.
-    /// </summary>
-    public string? CSharpLanguageServer { get; set; }
-
-    /// <summary>Whether the editor writes a file on its own shortly after typing stops.</summary>
-    public bool EditorAutoSave { get; set; }
-
-    /// <summary>The editor's font family, or null for the theme's code font (Geist Mono).</summary>
-    public string? EditorFontFamily { get; set; }
-
-    /// <summary>The editor's font size, or null for the theme's default.</summary>
-    public int? EditorFontSize { get; set; }
-
-    /// <summary>The editor's font weight (Normal, Medium, SemiBold or Bold), or null for Normal.</summary>
-    public string? EditorFontWeight { get; set; }
-
-    /// <summary>
-    /// How far apart the editor's lines sit, as a multiple of the font size (the Settings page's line spacing). The
-    /// code editor's own default is 1.35.
-    /// </summary>
-    public double EditorLineSpacing { get; set; } = 1.35;
-
-    /// <summary>Whether the editor shows each problem's message at the end of its line, like VS Code's Error Lens.</summary>
-    public bool EditorInlineDiagnostics { get; set; } = true;
 
     /// <summary>The main window's size and position when it was last closed, or null before the first close.</summary>
     public WindowPlacement? Window { get; set; }
 
     /// <summary>
+    /// How the editors show their text, and whether they save by themselves. An older settings file that has none
+    /// gives the defaults; they are applied when the app starts (App.axaml.cs).
+    /// </summary>
+    public EditorSettings Editor { get; set; } = new();
+
+    /// <summary>
     /// Reads the settings from <paramref name="store" />; nothing stored, or something unreadable, gives the
     /// defaults.
     /// </summary>
-    public static AppSettings Load(ISettingsStore store)
-    {
+    public static AppSettings Load(ISettingsStore store) {
         AppSettings? settings = null;
         try {
             if (store.Read() is { Length: > 0 } json) {
@@ -94,73 +57,26 @@ public sealed class AppSettings {
         }
 
         settings ??= new AppSettings();
+        // A settings file from before the editor's settings, or one that left them out.
+        settings.Editor ??= new EditorSettings();
         settings._store = store;
         return settings;
     }
 
-    /// <summary>
-    /// Raised after every <see cref="Save" />: something in the settings changed and was written. The editor reads
-    /// its font from the settings again when this happens.
-    /// </summary>
-    public static event EventHandler? Changed;
-
     /// <summary>Writes the settings to their store. Failures are ignored: preferences are a convenience.</summary>
-    public void Save()
-    {
+    public void Save() {
         if (Design.IsDesignMode) {
             return;
         }
 
         _store.Write(JsonSerializer.Serialize(this, AppSettingsJsonContext.Default.AppSettings));
-        Changed?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>The start-up theme: the saved appearance and accent (Program.cs passes this to <c>WithTheme</c>).</summary>
-    public void ApplyTheme(ArcThemeBuilder theme)
-    {
-        theme.Appearance(Appearance);
-        if (Accent is not null && Color.TryParse(Accent, out var seed)) {
-            theme.Accent(seed);
-        } else {
-            theme.Accent(ArcAccentPreset.Neutral);
-        }
-
-        theme.Token("CodeEditor", "LineHeightRatio", LineSpacingText(EditorLineSpacing));
     }
 
     /// <summary>
-    /// Applies the editor's line spacing to the code editors' line height at once (the Settings page calls this when
-    /// the setting changes): the distance between the lines is the font size times the ratio.
+    /// Puts <paramref name="window" /> where it was last closed and saves its placement and the editor's settings
+    /// when it closes again.
     /// </summary>
-    public static void ApplyLineSpacing()
-    {
-        ArcTheme.Apply(theme => theme.Token("CodeEditor", "LineHeightRatio", LineSpacingText(Current.EditorLineSpacing)));
-    }
-
-    /// <summary>How a line spacing value goes into the theme: a number the token's parser reads in any locale.</summary>
-    private static string LineSpacingText(double spacing)
-    {
-        return Math.Clamp(spacing, 1, 2.5).ToString("0.##", CultureInfo.InvariantCulture);
-    }
-
-    /// <summary>Saves the appearance and the accent whenever the theme changes, from anywhere in the app.</summary>
-    public void TrackTheme()
-    {
-        ArcTheme.Manager.StateChanged += (_, e) => {
-            var accent = e.NewState.Accent?.ToString();
-            if (e.NewState.Appearance == Appearance && accent == Accent) {
-                return;
-            }
-
-            Appearance = e.NewState.Appearance;
-            Accent = accent;
-            Save();
-        };
-    }
-
-    /// <summary>Puts <paramref name="window" /> where it was last closed and saves its placement when it closes again.</summary>
-    public void TrackWindow(Window window)
-    {
+    public void TrackWindow(Window window) {
         Window?.Restore(window);
         window.Closing += (_, _) => {
             Window = WindowPlacement.Capture(window, Window);
@@ -190,8 +106,7 @@ public sealed class WindowPlacement {
     /// Reads the placement of <paramref name="window" />. A maximized window keeps the size and position it had before
     /// (<paramref name="previous" />), so it un-maximizes to them next time.
     /// </summary>
-    public static WindowPlacement Capture(Window window, WindowPlacement? previous)
-    {
+    public static WindowPlacement Capture(Window window, WindowPlacement? previous) {
         bool maximized = window.WindowState == WindowState.Maximized;
         if (maximized && previous is not null) {
             return new WindowPlacement {
@@ -209,8 +124,7 @@ public sealed class WindowPlacement {
     }
 
     /// <summary>Applies the placement before the window is shown; a position on a screen that is gone is skipped.</summary>
-    public void Restore(Window window)
-    {
+    public void Restore(Window window) {
         if (Width >= window.MinWidth && Height >= window.MinHeight) {
             window.Width = Width;
             window.Height = Height;
@@ -232,6 +146,6 @@ public sealed class WindowPlacement {
 }
 
 /// <summary>The settings file's serializer, generated at build time (no reflection, trimming and AOT safe).</summary>
-[JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true)]
+[JsonSourceGenerationOptions(WriteIndented = true)]
 [JsonSerializable(typeof(AppSettings))]
 internal sealed partial class AppSettingsJsonContext : JsonSerializerContext { }

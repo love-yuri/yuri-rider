@@ -14,6 +14,7 @@ public sealed class FileSettingsStore(string path) : ISettingsStore {
     /// <summary>The file.</summary>
     public string Path { get; } = path;
 
+    /// <summary>The file's text, or null when there is none or it cannot be read.</summary>
     public string? Read()
     {
         try {
@@ -23,6 +24,7 @@ public sealed class FileSettingsStore(string path) : ISettingsStore {
         }
     }
 
+    /// <summary>Writes <paramref name="json" /> to the file through a temporary one; a failure is ignored.</summary>
     public void Write(string json)
     {
         try {
@@ -40,11 +42,13 @@ public sealed class MemorySettingsStore : ISettingsStore {
     /// <summary>The last text written, or null.</summary>
     public string? Json { get; set; }
 
+    /// <summary>The last text written.</summary>
     public string? Read()
     {
         return Json;
     }
 
+    /// <summary>Keeps <paramref name="json" /> as the stored text.</summary>
     public void Write(string json)
     {
         Json = json;

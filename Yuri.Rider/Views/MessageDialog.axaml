@@ -1,0 +1,35 @@
+<controls:ChromeWindow xmlns="https://github.com/avaloniaui"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:controls="using:Yuri.Rider.Controls"
+                        x:Class="Yuri.Rider.Views.MessageDialog"
+                        Title="Yuri.Rider"
+                        SizeToContent="WidthAndHeight"
+                        CanResize="False"
+                        ShowInTaskbar="False"
+                        WindowStartupLocation="CenterOwner"
+                        MinWidth="360"
+                        MaxWidth="560"
+                        UnavailableCaptionButtons="Hide"
+                        Background="{DynamicResource EditorBackground}">
+    <!--
+        A message and its buttons (Views/MessageDialog.axaml.cs makes the buttons), in the app's own frame: a title bar
+        of the main window's kind (Controls/TitleBar) that carries the question as its title and a close button only —
+        the window is neither resized nor minimized —, then the message, and the buttons at the right as Arc's dialog
+        has them: the dismissive ones first in the secondary weight, the chosen one last in the primary one. Shown over
+        the main window.
+    -->
+    <controls:ChromeWindow.TitleBar>
+        <controls:TitleBar ShowMinimizeButton="False" />
+    </controls:ChromeWindow.TitleBar>
+    <StackPanel Margin="24,20,24,20" Spacing="20">
+        <SelectableTextBlock Name="Message"
+                            MaxWidth="480"
+                            TextWrapping="Wrap"
+                            FontSize="14"
+                            Foreground="{DynamicResource EditorForeground}" />
+        <StackPanel Name="Buttons"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="8" />
+    </StackPanel>
+</controls:ChromeWindow>

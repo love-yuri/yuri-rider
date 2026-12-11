@@ -1,0 +1,183 @@
+<controls:ChromeWindow xmlns="https://github.com/avaloniaui"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:controls="using:Yuri.Rider.Controls"
+                        xmlns:text="using:Yuri.Rider.Localization"
+                        xmlns:vm="using:Yuri.Rider.ViewModels"
+                        x:Class="Yuri.Rider.Views.SettingsWindow"
+                        x:DataType="vm:SettingsViewModel"
+                        Title="{x:Static text:AppText.Settings}"
+                        Width="760"
+                        Height="600"
+                        CanResize="False"
+                        ShowInTaskbar="False"
+                        WindowStartupLocation="CenterOwner"
+                        UnavailableCaptionButtons="Hide"
+                        Background="{DynamicResource EditorBackground}">
+    <!--
+        The settings, as Arc's settings pages (Controls/FluidTabControl): a window floating in the middle of the main
+        one, in the app's own frame (Controls/TitleBar, as the main window: the title and a close button — the window
+        is neither resized nor minimized), with the pages at the left — a highlight glides to the page chosen, with an
+        accent bar at its side — and the settings of every page at the right, each a section with its heading: choosing
+        a page scrolls to its section, and scrolling selects the page of the section at the top. Cancel and OK below,
+        Arc's buttons (Controls/Buttons/ArcButton.cs): the dismissive one first in the secondary weight, the one that
+        keeps the changes last in the primary one. What is changed is given to the editors at once
+        (ViewModels/SettingsViewModel.cs): OK keeps it, Cancel puts back what it was.
+    -->
+    <controls:ChromeWindow.TitleBar>
+        <controls:TitleBar ShowMinimizeButton="False" />
+    </controls:ChromeWindow.TitleBar>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom"
+                Padding="16,12"
+                Background="{DynamicResource EditorSurfaceMuted}"
+                BorderBrush="{DynamicResource EditorBorder}"
+                BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Spacing="8">
+                <controls:ArcButton Variant="Secondary"
+                                    Content="{x:Static text:AppText.Cancel}"
+                                    MinWidth="88"
+                                    IsCancel="True"
+                                    Command="{Binding CancelCommand}" />
+                <controls:ArcButton Content="{x:Static text:AppText.Ok}"
+                                    MinWidth="88"
+                                    IsDefault="True"
+                                    Command="{Binding OkCommand}" />
+            </StackPanel>
+        </Border>
+
+        <controls:FluidTabControl AutomationProperties.Name="{x:Static text:AppText.Settings}">
+            <!-- The font: its family, size, weight and the height of the lines, and a sample of what that looks like. -->
+            <controls:FluidTabItem Header="{x:Static text:AppText.SettingsFont}">
+                <controls:FluidTabItem.Icon>
+                    <controls:Glyph Data="{x:Static controls:Icons.Type}" Size="16" StrokeThickness="1.8" />
+                </controls:FluidTabItem.Icon>
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="section-title" Text="{x:Static text:AppText.SettingsFont}" />
+                    <TextBlock Classes="section-note" Text="{x:Static text:AppText.FontNote}" />
+                    <!-- One setting in a row: what it is at the left, the field at the right (260 wide). The fields are Arc's
+                         (Controls/Selects, Controls/SpecialInputs): the lists are its choice field, whose menu drops from the
+                         field; the numbers are its number field, with a stepper at each side. The note that names a limit is
+                         off: above a field of a row it would move the rows under it. -->
+                    <Grid ColumnDefinitions="96,*"
+                          RowDefinitions="Auto,Auto,Auto,Auto"
+                          RowSpacing="8"
+                          Margin="0,4,0,0">
+                        <TextBlock Classes="setting-label" Text="{x:Static text:AppText.FontFamily}" />
+                        <controls:Select Grid.Column="1"
+                                          Width="260"
+                                          HorizontalAlignment="Left"
+                                          Size="Small"
+                                          AutomationProperties.Name="{x:Static text:AppText.FontFamily}"
+                                          ItemsSource="{Binding FontFamilies}"
+                                          SelectedItem="{Binding SelectedFontFamily, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="1" Classes="setting-label" Text="{x:Static text:AppText.FontSize}" />
+                        <controls:NumberField Grid.Row="1"
+                                              Grid.Column="1"
+                                              Width="260"
+                                              HorizontalAlignment="Left"
+                                              Size="Small"
+                                              AutomationProperties.Name="{x:Static text:AppText.FontSize}"
+                                              IncreaseText="{x:Static text:AppText.Increase}"
+                                              DecreaseText="{x:Static text:AppText.Decrease}"
+                                              IsLimitHintEnabled="False"
+                                              Value="{Binding FontSize, Mode=TwoWay}"
+                                              Minimum="8"
+                                              Maximum="40"
+                                              Step="1" />
+                        <TextBlock Grid.Row="2" Classes="setting-label" Text="{x:Static text:AppText.FontWeight}" />
+                        <controls:Select Grid.Row="2"
+                                          Grid.Column="1"
+                                          Width="260"
+                                          HorizontalAlignment="Left"
+                                          Size="Small"
+                                          AutomationProperties.Name="{x:Static text:AppText.FontWeight}"
+                                          ItemsSource="{Binding Weights}"
+                                          TextSelector="{x:Static vm:SettingsViewModel.WeightText}"
+                                          SelectedItem="{Binding SelectedWeight, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="3" Classes="setting-label" Text="{x:Static text:AppText.LineSpacing}" />
+                        <controls:NumberField Grid.Row="3"
+                                              Grid.Column="1"
+                                              Width="260"
+                                              HorizontalAlignment="Left"
+                                              Size="Small"
+                                              AutomationProperties.Name="{x:Static text:AppText.LineSpacing}"
+                                              IncreaseText="{x:Static text:AppText.Increase}"
+                                              DecreaseText="{x:Static text:AppText.Decrease}"
+                                              IsLimitHintEnabled="False"
+                                              Value="{Binding LineSpacing, Mode=TwoWay}"
+                                              Minimum="1"
+                                              Maximum="2"
+                                              Step="0.05" />
+                    </Grid>
+                    <TextBlock Classes="caption" Text="{x:Static text:AppText.MonospacedFonts}" Margin="0,4,0,0" />
+                    <!-- The sample, in the font that is set. -->
+                    <Border Background="{DynamicResource EditorSurface}"
+                            BorderBrush="{DynamicResource EditorBorder}"
+                            BorderThickness="1"
+                            CornerRadius="18"
+                            Padding="16,12">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="caption" Text="{x:Static text:AppText.Preview}" />
+                            <TextBlock Text="{x:Static vm:SettingsViewModel.PreviewText}"
+                                       Foreground="{DynamicResource EditorForeground}"
+                                       FontFamily="{Binding PreviewFamily}"
+                                       FontSize="{Binding Editor.FontSize}"
+                                       FontWeight="{Binding Editor.FontWeight}"
+                                       LineHeight="{Binding PreviewLineHeight}"
+                                       TextWrapping="NoWrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:FluidTabItem>
+
+            <!-- The rest: whether the editors save by themselves. -->
+            <controls:FluidTabItem Header="{x:Static text:AppText.SettingsGeneral}">
+                <controls:FluidTabItem.Icon>
+                    <controls:Glyph Data="{x:Static controls:Icons.SlidersHorizontal}" Size="16" StrokeThickness="1.8" />
+                </controls:FluidTabItem.Icon>
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="section-title" Text="{x:Static text:AppText.SettingsGeneral}" />
+                    <TextBlock Classes="section-note" Text="{x:Static text:AppText.GeneralNote}" />
+                    <!-- One setting in a row, as Arc's Switch (Controls/Toggles/Switch.cs): what it is at the left, the switch at the right. -->
+                    <Grid ColumnDefinitions="*,Auto"
+                          Margin="0,4,0,0"
+                          VerticalAlignment="Center">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{x:Static text:AppText.AutoSave}" />
+                            <TextBlock Classes="caption" Text="{x:Static text:AppText.AutoSaveHint}" />
+                        </StackPanel>
+                        <controls:Switch Grid.Column="1"
+                                          Margin="24,0,0,0"
+                                          VerticalAlignment="Center"
+                                          AutomationProperties.Name="{x:Static text:AppText.AutoSave}"
+                                          IsChecked="{Binding Editor.AutoSave}" />
+                    </Grid>
+                </StackPanel>
+            </controls:FluidTabItem>
+        </controls:FluidTabControl>
+    </DockPanel>
+    <Window.Styles>
+        <!-- What every text of the window has (first: the styles after it change some of it). -->
+        <Style Selector="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+        </Style>
+        <Style Selector="TextBlock.caption">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource EditorTextSecondary}" />
+        </Style>
+        <!-- Each section starts with its heading, which says what the page is, and a line about what it holds. -->
+        <Style Selector="TextBlock.section-title">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.section-note">
+            <Setter Property="Foreground" Value="{DynamicResource EditorTextSecondary}" />
+        </Style>
+        <Style Selector="TextBlock.setting-label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Window.Styles>
+</controls:ChromeWindow>

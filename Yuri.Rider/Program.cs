@@ -3,19 +3,17 @@ using Avalonia;
 namespace Yuri.Rider;
 
 internal static class Program {
-    // Avalonia is not ready until Main runs: do not use any Avalonia or Arc API before BuildAvaloniaApp().
+    // Avalonia is not ready until Main runs: do not use any Avalonia API before BuildAvaloniaApp().
     [STAThread]
-    public static void Main(string[] args)
-    {
+    public static void Main(string[] args) {
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 
-    // Also used by the XAML previewer of your IDE. UseArcApp() (AppSetup.cs) sets up the fonts, Arc and the theme.
-    public static AppBuilder BuildAvaloniaApp()
-    {
+    // Also used by the XAML previewer of your IDE. The theme and the styles are in App.axaml.
+    public static AppBuilder BuildAvaloniaApp() {
         return AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .UseArcApp()
+            .WithInterFont()
             .LogToTrace();
     }
 }

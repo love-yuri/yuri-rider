@@ -1,215 +1,204 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
-             xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:controls="using:Yuri.Rider.Controls"
-             xmlns:l="using:Yuri.Rider.Localization"
-             xmlns:lucide="https://github.com/AIDotNet/TKCode.Arc/lucide"
+             xmlns:editor="using:Yuri.Rider.Editor"
              xmlns:models="using:Yuri.Rider.Models"
+             xmlns:text="using:Yuri.Rider.Localization"
              xmlns:vm="using:Yuri.Rider.ViewModels"
              x:Class="Yuri.Rider.Views.WorkspaceView"
-             x:DataType="vm:MainViewModel">
+             x:DataType="vm:WorkspaceViewModel"
+             Background="{DynamicResource EditorBackground}">
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
+    </UserControl.KeyBindings>
     <UserControl.Styles>
         <Style Selector="TextBlock.caption">
-            <Setter Property="FontSize" Value="{arc:ArcDesignTokenResource TypeXS}" />
-            <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource TextMuted}" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource EditorTextSecondary}" />
         </Style>
-        <!-- The heading of a panel: its name at the left, its X at the right. -->
+        <!--
+            The heading of the file tree, as Rider's new UI: 40 tall, in the gray of its tool window headings (the
+            "Chrome" brushes are App.axaml's), the title in the darker gray of its text, a line under the heading.
+        -->
         <Style Selector="Border.panel-heading">
-            <Setter Property="Height" Value="36" />
-            <Setter Property="Padding" Value="12,0,4,0" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="12,0,6,0" />
+            <Setter Property="Background" Value="{DynamicResource ChromeBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ChromeBorder}" />
             <Setter Property="BorderThickness" Value="0,0,0,1" />
-            <Setter Property="BorderBrush" Value="{arc:ArcDesignTokenResource BorderSubtle}" />
         </Style>
         <Style Selector="TextBlock.panel-title">
-            <Setter Property="FontSize" Value="{arc:ArcDesignTokenResource TypeSM}" />
-            <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource TextSecondary}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource ChromeForeground}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
+        <!--
+            The editors in the workspace fill their column without the border and the round corners of their own theme
+            (Editor/Controls/Themes/EditorTheme.axaml): the strip of the tabs and the splitter frame them, and the selected
+            tab's card opens into the editor.
+        -->
+        <Style Selector="editor|CodeEditor">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
     </UserControl.Styles>
-    <Grid>
-        <!-- Without a project: how to open one. -->
-        <arc:EmptyState IsVisible="{Binding Workspace, Converter={x:Static conv:ObjectConverters.IsNull}, Mode=OneWay}"
-                        Title="{l:AppLangResource NoProjectTitle}"
-                        Description="{l:AppLangResource NoProjectDescription}"
-                        Icon="{lucide:LucideGeometry FolderOpen}">
-            <arc:EmptyState.Action>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <arc:Button Content="{l:AppLangResource OpenProject}" Command="{Binding OpenProjectCommand}" />
-                    <arc:Button Content="{l:AppLangResource OpenFolder}"
-                                Variant="Secondary"
-                                Command="{Binding OpenFolderCommand}" />
-                </StackPanel>
-            </arc:EmptyState.Action>
-        </arc:EmptyState>
+    <Grid RowDefinitions="*,Auto">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <!-- The tree's column (the first one: the divider below it widens and narrows it); then the divider's
+                     own, then the editor's, which takes what is left. -->
+                <ColumnDefinition Width="260" MinWidth="160" MaxWidth="560" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-        <Grid IsVisible="{Binding Workspace, Converter={x:Static conv:ObjectConverters.IsNotNull}, Mode=OneWay}">
-            <!-- The data context of everything inside is the workspace; the bindings inside are compiled against it. -->
-            <Grid DataContext="{Binding Workspace}" RowDefinitions="*,Auto">
-                <arc:ResizablePanels x:Name="RootSplit" Orientation="Vertical" Sizes="80,20" Label="{l:AppLangResource Editor}">
-                    <!-- The editor between the Explorer and the Output: each panel takes its share, and a divider trades
-                         space between its neighbours. A panel that is hidden leaves the group (the code-behind adds it
-                         back when it is shown). -->
-                    <arc:ResizablePanel MinSize="160" DefaultSize="80">
-                        <arc:ResizablePanels x:Name="EditorSplit" Sizes="22,78" Label="{l:AppLangResource Editor}">
-                            <arc:ResizablePanel x:Name="ExplorerPane"
-                                                MinSize="160"
-                                                DefaultSize="22"
-                                                Label="{l:AppLangResource Explorer}">
-                                <Grid RowDefinitions="Auto,Auto,*">
-                                    <Border Classes="panel-heading">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <TextBlock Classes="panel-title" Text="{l:AppLangResource Explorer}" />
-                                            <!-- The tree's folders: all at once, or back to the roots. -->
-                                            <StackPanel Grid.Column="1"
-                                                        Orientation="Horizontal"
-                                                        Spacing="2"
-                                                        HorizontalAlignment="Right">
-                                                <arc:Button Classes="icon"
-                                                            Variant="Ghost"
-                                                            AutomationProperties.Name="{l:AppLangResource ExpandAll}"
-                                                            arc:Tooltip.Tip="{l:AppLangResource ExpandAll}"
-                                                            Click="OnExpandAllClick">
-                                                    <lucide:LucideIcon Kind="UnfoldVertical" Size="14" />
-                                                </arc:Button>
-                                                <arc:Button Classes="icon"
-                                                            Variant="Ghost"
-                                                            AutomationProperties.Name="{l:AppLangResource CollapseAll}"
-                                                            arc:Tooltip.Tip="{l:AppLangResource CollapseAll}"
-                                                            Click="OnCollapseAllClick">
-                                                    <lucide:LucideIcon Kind="FoldVertical" Size="14" />
-                                                </arc:Button>
-                                                <arc:Button Classes="icon"
-                                                            Variant="Ghost"
-                                                            AutomationProperties.Name="{l:AppLangResource Close}"
-                                                            Command="{Binding HideExplorerCommand}">
-                                                    <lucide:LucideIcon Kind="X" Size="14" />
-                                                </arc:Button>
-                                            </StackPanel>
-                                        </Grid>
-                                    </Border>
-                                    <!-- What the Explorer shows: the projects of the solution, or every file of the root folder (the view is
-                                         the workspace's ExplorerView, whose tree is its Roots). The switch is there when a solution has
-                                         projects to show. -->
-                                    <arc:SegmentedControl Grid.Row="1"
-                                                          Margin="8,0,8,6"
-                                                          AutomationProperties.Name="{l:AppLangResource ExplorerView}"
-                                                          IsVisible="{Binding HasSolution, Mode=OneWay}"
-                                                          SelectedValue="{Binding ExplorerView, Mode=TwoWay}">
-                                        <arc:SegmentedOption Value="{x:Static models:ExplorerViewKind.Solution}"
-                                                             Label="{l:AppLangResource SolutionView}" />
-                                        <arc:SegmentedOption Value="{x:Static models:ExplorerViewKind.Files}"
-                                                             Label="{l:AppLangResource FilesView}" />
-                                    </arc:SegmentedControl>
-                                    <!-- The tree of the view. A folder opens and closes, a file opens in the editor; a XAML file does both at
-                                         once, and its code-behind lies under it (the rows come from the node's data; see
-                                         Models/ExplorerNode.cs). The tree is Controls/TreeView.cs: Arc's tree with a faster open / close
-                                         motion. -->
-                                    <controls:TreeView x:Name="ExplorerTree"
-                                                       Grid.Row="2"
-                                                       RowHeight="28"
-                                                       ItemsSource="{Binding Roots}"
-                                                       ChildrenSelector="{x:Static models:ExplorerNode.SelectChildren}"
-                                                       HeaderSelector="{x:Static models:ExplorerNode.SelectName}"
-                                                       IconSelector="{x:Static models:ExplorerNode.SelectIcon}"
-                                                       SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
-                                                       ItemInvoked="OnItemInvoked" />
-                                </Grid>
-                            </arc:ResizablePanel>
-                            <arc:ResizablePanel MinSize="200" DefaultSize="78">
-                                <Grid RowDefinitions="Auto,Auto,*">
-                                    <!-- A tab per open document; its X closes the document. -->
-                                    <arc:Tabs Variant="Card"
-                                              AreTabsClosable="True"
-                                              CloseTabLabel="{l:AppLangResource Close}"
-                                              ContentMargin="0"
-                                              ItemsSource="{Binding Documents}"
-                                              SelectedItem="{Binding ActiveDocument, Mode=TwoWay}"
-                                              CloseTabCommand="{Binding CloseDocumentCommand}">
-                                        <arc:Tabs.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:DocumentViewModel">
-                                                <TextBlock Text="{Binding Title}" Margin="8,0" VerticalAlignment="Center" />
-                                            </DataTemplate>
-                                        </arc:Tabs.ItemTemplate>
-                                    </arc:Tabs>
-                                    <!-- Why there is no language server, while there is none. -->
-                                    <arc:Alert Grid.Row="1"
-                                               Margin="8,0"
-                                               Tone="Warning"
-                                               IsOpen="{Binding IsServerUnavailable, Mode=OneWay}"
-                                               Title="{Binding ServerProblem, Mode=OneWay}" />
-                                    <!-- The editors: one per open document, made in the code-behind, the active one shown. -->
-                                    <Panel x:Name="Editors" Grid.Row="2">
-                                        <arc:EmptyState IsVisible="{Binding !HasDocuments, Mode=OneWay}"
-                                                        Size="Small"
-                                                        Icon="{lucide:LucideGeometry FileCode}"
-                                                        Title="{l:AppLangResource NoDocumentsTitle}"
-                                                        Description="{l:AppLangResource NoDocumentsDescription}" />
-                                    </Panel>
-                                </Grid>
-                            </arc:ResizablePanel>
-                        </arc:ResizablePanels>
-                    </arc:ResizablePanel>
-                    <arc:ResizablePanel x:Name="OutputPane"
-                                        MinSize="80"
-                                        DefaultSize="20"
-                                        Label="{l:AppLangResource Output}">
-                        <Grid RowDefinitions="Auto,*">
-                            <Border Classes="panel-heading">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Classes="panel-title" Text="{l:AppLangResource Output}" />
-                                    <arc:Button Grid.Column="1"
-                                                Classes="icon"
-                                                Variant="Ghost"
-                                                HorizontalAlignment="Right"
-                                                AutomationProperties.Name="{l:AppLangResource Close}"
-                                                Command="{Binding HideOutputCommand}">
-                                        <lucide:LucideIcon Kind="X" Size="14" />
-                                    </arc:Button>
-                                </Grid>
-                            </Border>
-                            <!-- What the language server reports. -->
-                            <ScrollViewer x:Name="OutputScroll" Grid.Row="1" Padding="12,6">
-                                <ItemsControl ItemsSource="{Binding Output}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="x:String">
-                                            <SelectableTextBlock Text="{Binding}"
-                                                                 FontSize="{arc:ArcDesignTokenResource TypeXS}"
-                                                                 TextWrapping="Wrap"
-                                                                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
+            <!-- The file tree: a folder opens and closes, a file opens in the editor; a XAML file does both at once, and
+                 its code-behind lies under it (the rows come from the node's data; see Models/ExplorerNode.cs). The tree
+                 is Controls/TreeView.cs. -->
+            <Border Grid.Column="0" Name="ExplorerPane">
+                <Grid RowDefinitions="Auto,*">
+                    <Border Classes="panel-heading">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="panel-title" Text="{x:Static text:AppText.Explorer}" />
+                            <!-- The tree's folders: all at once, or back to the roots (Rider's two icons, 16 px, in the
+                                 middle of the 24 slot the glyphs draw in). The glyphs take the buttons' color. -->
+                            <StackPanel Grid.Column="1"
+                                        Orientation="Horizontal"
+                                        Spacing="2"
+                                        HorizontalAlignment="Right">
+                                <Button Theme="{StaticResource ChromeButton}"
+                                        Click="OnExpandAllClick"
+                                        ToolTip.Tip="{x:Static text:AppText.ExpandAll}"
+                                        AutomationProperties.Name="{x:Static text:AppText.ExpandAll}">
+                                    <controls:Glyph Data="{x:Static controls:Icons.UnfoldVertical}"
+                                                    Size="24"
+                                                    StrokeThickness="1" />
+                                </Button>
+                                <Button Theme="{StaticResource ChromeButton}"
+                                        Click="OnCollapseAllClick"
+                                        ToolTip.Tip="{x:Static text:AppText.CollapseAll}"
+                                        AutomationProperties.Name="{x:Static text:AppText.CollapseAll}">
+                                    <controls:Glyph Data="{x:Static controls:Icons.FoldVertical}"
+                                                    Size="24"
+                                                    StrokeThickness="1" />
+                                </Button>
+                            </StackPanel>
                         </Grid>
-                    </arc:ResizablePanel>
-                </arc:ResizablePanels>
-                <!-- The status bar: the project, its language server, and where its files are. -->
+                    </Border>
+                    <controls:TreeView x:Name="ExplorerTree"
+                                       Grid.Row="1"
+                                       ItemsSource="{Binding Roots}"
+                                       ChildrenSelector="{x:Static models:ExplorerNode.SelectChildren}"
+                                       HeaderSelector="{x:Static models:ExplorerNode.SelectName}"
+                                       IconSelector="{x:Static models:ExplorerNode.SelectIcon}"
+                                       SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                                       ItemInvoked="OnItemInvoked" />
+                </Grid>
+            </Border>
+
+            <!-- The divider between the tree and the editor: dragging it widens or narrows the tree's column. -->
+            <GridSplitter Grid.Column="1"
+                          Width="7"
+                          ResizeDirection="Columns"
+                          Background="Transparent">
+                <GridSplitter.Template>
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}"
+                                Cursor="SizeWestEast">
+                            <Border Width="1"
+                                    HorizontalAlignment="Center"
+                                    Background="{DynamicResource EditorBorder}" />
+                        </Border>
+                    </ControlTemplate>
+                </GridSplitter.Template>
+            </GridSplitter>
+
+            <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*">
+                <!--
+                    A tab per open document, as Arc's cards (Controls/DocumentTabs): the selected one is a card that opens
+                    into the editor below. A long list scrolls. The tab's X, a middle click on it or Delete close the
+                    document through the workspace's command, which asks about unsaved changes first. The editors are made
+                    in the code-behind.
+                -->
+                <controls:DocumentTabs Name="Tabs"
+                                       ItemsSource="{Binding Documents}"
+                                       SelectedItem="{Binding ActiveDocument, Mode=TwoWay}"
+                                       AreTabsClosable="True"
+                                       CloseTabCommand="{Binding CloseDocumentCommand}"
+                                       CloseTabLabel="{x:Static text:AppText.CloseTab}"
+                                       ScrollLeftLabel="{x:Static text:AppText.ScrollTabsLeft}"
+                                       ScrollRightLabel="{x:Static text:AppText.ScrollTabsRight}">
+                    <controls:DocumentTabs.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DocumentViewModel">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <!-- Code decompiled from an assembly is read-only: a lock before its name says so. -->
+                                <controls:Glyph Data="{x:Static controls:Icons.Lock}"
+                                                Size="12"
+                                                StrokeThickness="2"
+                                                VerticalAlignment="Center"
+                                                IsVisible="{Binding IsDecompiled}"
+                                                ToolTip.Tip="{x:Static text:AppText.Decompiled}" />
+                                <TextBlock Text="{Binding Title}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </controls:DocumentTabs.ItemTemplate>
+                </controls:DocumentTabs>
+                <!-- Why there is no language server, while there is none. -->
                 <Border Grid.Row="1"
-                        Height="26"
-                        Padding="10,0"
-                        BorderThickness="0,1,0,0"
-                        BorderBrush="{arc:ArcDesignTokenResource BorderSubtle}">
-                    <Grid ColumnDefinitions="Auto,Auto,*">
-                        <TextBlock Classes="caption"
-                                   Text="{Binding Name}"
-                                   Foreground="{arc:ArcDesignTokenResource TextSecondary}"
-                                   VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1"
-                                   Classes="caption"
-                                   Text="{Binding StatusText, Mode=OneWay}"
-                                   Margin="12,0,0,0"
-                                   VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="2"
-                                   Classes="caption"
-                                   Text="{Binding Project.RootDirectory}"
-                                   Margin="12,0,0,0"
-                                   HorizontalAlignment="Right"
-                                   VerticalAlignment="Center" />
-                    </Grid>
+                        IsVisible="{Binding IsServerUnavailable}"
+                        Margin="8,6,8,0"
+                        Padding="12,6"
+                        Background="{DynamicResource EditorSurfaceRaised}"
+                        BorderBrush="{DynamicResource EditorWarning}"
+                        BorderThickness="3,0,0,0"
+                        CornerRadius="0,4,4,0">
+                    <TextBlock Text="{Binding ServerProblem}"
+                               TextWrapping="Wrap"
+                               FontSize="12"
+                               Foreground="{DynamicResource EditorForeground}" />
                 </Border>
+                <!-- The editors: one per open document, the active one shown; the hint while none is. -->
+                <Panel Name="Editors" Grid.Row="2">
+                    <TextBlock IsVisible="{Binding !HasDocuments}"
+                               Text="{x:Static text:AppText.NoDocuments}"
+                               FontSize="13"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource EditorTextMuted}" />
+                </Panel>
             </Grid>
         </Grid>
+
+        <!-- The status bar: the project, its language server, where its files are, where the caret is, and (at the right)
+             the bar that says the project is loading. -->
+        <Border Grid.Row="1"
+                Height="24"
+                Padding="10,0"
+                Background="{DynamicResource EditorSurfaceMuted}"
+                BorderBrush="{DynamicResource EditorBorder}"
+                BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                <TextBlock Classes="caption" Text="{Binding Name}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="caption" Text="{Binding StatusText}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Classes="caption" Text="{Binding Project.RootDirectory}" Margin="16,0,0,0" VerticalAlignment="Center"
+                           HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="3" Name="CaretText" Classes="caption" Margin="12,0,0,0" VerticalAlignment="Center" />
+                <!--
+                    Shown from the start of the language server until it loaded the solution (Controls/LoadingBar, as Arc's
+                    Progress): its fill slides through, because how far the loading is is not known.
+                -->
+                <controls:LoadingBar Grid.Column="4"
+                                     Name="LoadingBar"
+                                     Width="200"
+                                     Height="4"
+                                     Margin="16,0,0,0"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding IsProjectLoading}"
+                                     AutomationProperties.Name="{x:Static text:AppText.ProjectLoading}" />
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>
