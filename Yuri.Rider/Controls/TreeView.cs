@@ -3,7 +3,6 @@
 // and ExpandAll / CollapseAll show their rows at once (see TablesTreeRowsPanel for the faster open / close motion).
 using System.Collections;
 using System.Collections.Specialized;
-using TKCode.Arc.Primitives;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -26,6 +25,7 @@ namespace Yuri.Rider.Controls;
 /// <summary>Arguments for <see cref="TreeView"/> item events.</summary>
 public sealed class TreeViewItemEventArgs : RoutedEventArgs
 {
+    /// <summary>Creates the arguments of an event over <paramref name="item"/>.</summary>
     public TreeViewItemEventArgs(RoutedEvent routedEvent, object item) : base(routedEvent) => Item = item;
 
     /// <summary>The node: a <see cref="TreeViewItem"/> or an item of <see cref="TreeView.ItemsSource"/>.</summary>
@@ -35,14 +35,20 @@ public sealed class TreeViewItemEventArgs : RoutedEventArgs
 /// <summary>Arguments for <see cref="TreeView.SelectionChanged"/>.</summary>
 public sealed class TreeViewSelectionChangedEventArgs : RoutedEventArgs
 {
+    /// <summary>
+    /// Creates the arguments of a selection change: the item selected before (<paramref name="oldItem"/>) and the one
+    /// selected now (<paramref name="newItem"/>).
+    /// </summary>
     public TreeViewSelectionChangedEventArgs(RoutedEvent routedEvent, object? oldItem, object? newItem) : base(routedEvent)
     {
         OldItem = oldItem;
         NewItem = newItem;
     }
 
+    /// <summary>The item selected before; null when none was.</summary>
     public object? OldItem { get; }
 
+    /// <summary>The item selected now; null when none is.</summary>
     public object? NewItem { get; }
 }
 
@@ -61,6 +67,7 @@ public sealed class TreeViewSelectionChangedEventArgs : RoutedEventArgs
 [TemplatePart(RowsPart, typeof(TreeViewRowsPanel))]
 public class TreeView : TemplatedControl
 {
+    /// <summary>The name of the rows panel in the template.</summary>
     public const string RowsPart = "PART_Rows";
 
     #region Properties
@@ -105,6 +112,7 @@ public class TreeView : TemplatedControl
     public static readonly StyledProperty<double> RowHeightProperty =
         AvaloniaProperty.Register<TreeView, double>(nameof(RowHeight), double.NaN);
 
+    /// <summary>The selected node (two-way). Setting it to a hidden node opens its ancestors.</summary>
     public static readonly StyledProperty<object?> SelectedItemProperty =
         AvaloniaProperty.Register<TreeView, object?>(nameof(SelectedItem), defaultBindingMode: BindingMode.TwoWay);
 
@@ -168,9 +176,13 @@ public class TreeView : TemplatedControl
         ShowIconsProperty, RowHeightProperty
     ];
 
+    /// <summary><inheritdoc cref="ItemsSourceProperty"/></summary>
     public IEnumerable? ItemsSource { get => GetValue(ItemsSourceProperty); set => SetValue(ItemsSourceProperty, value); }
+    /// <summary><inheritdoc cref="ChildrenSelectorProperty"/></summary>
     public Func<object, IEnumerable?>? ChildrenSelector { get => GetValue(ChildrenSelectorProperty); set => SetValue(ChildrenSelectorProperty, value); }
+    /// <summary><inheritdoc cref="HeaderSelectorProperty"/></summary>
     public Func<object, string?>? HeaderSelector { get => GetValue(HeaderSelectorProperty); set => SetValue(HeaderSelectorProperty, value); }
+    /// <summary><inheritdoc cref="IconSelectorProperty"/></summary>
     public Func<object, Geometry?>? IconSelector { get => GetValue(IconSelectorProperty); set => SetValue(IconSelectorProperty, value); }
 
     /// <inheritdoc cref="ItemTemplateProperty"/>
@@ -186,6 +198,7 @@ public class TreeView : TemplatedControl
     /// <summary>The selected node (two-way). Setting it to a hidden node opens its ancestors.</summary>
     public object? SelectedItem { get => GetValue(SelectedItemProperty); set => SetValue(SelectedItemProperty, value); }
 
+    /// <summary><inheritdoc cref="ShowIndentGuidesProperty"/></summary>
     public bool ShowIndentGuides { get => GetValue(ShowIndentGuidesProperty); set => SetValue(ShowIndentGuidesProperty, value); }
     /// <inheritdoc cref="ShowIconsProperty"/>
     public bool ShowIcons { get => GetValue(ShowIconsProperty); set => SetValue(ShowIconsProperty, value); }
@@ -201,6 +214,7 @@ public class TreeView : TemplatedControl
         remove => RemoveHandler(SelectionChangedEvent, value);
     }
 
+    /// <summary><inheritdoc cref="ItemInvokedEvent"/></summary>
     public event EventHandler<TreeViewItemEventArgs>? ItemInvoked
     {
         add => AddHandler(ItemInvokedEvent, value);
@@ -262,6 +276,7 @@ public class TreeView : TemplatedControl
         AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<TreeView>(AutomationControlType.Tree);
     }
 
+    /// <summary>Creates an empty tree with its inline nodes (<see cref="Items"/>).</summary>
     public TreeView()
     {
         _navigator = new ListKeyboardNavigator(() => _rows.Count, _ => true, i => ((TreeViewNode)_rows[i]).Label)
@@ -296,7 +311,10 @@ public class TreeView : TemplatedControl
     /// <summary>Opens every folder at once (a whole tree is too many rows to animate).</summary>
     public void ExpandAll() => SetAll(true, animate: false);
 
-    /// <summary>Closes every folder at once.</summary>
+    /// <summary>
+    /// Closes every folder at once but the roots: as in Rider's Explorer, what lies directly under the project
+    /// stays in sight (and the roots open again when they are opened).
+    /// </summary>
     public void CollapseAll() => SetAll(false, animate: false);
 
     /// <summary>Opens the ancestors of <paramref name="item"/> and scrolls its row into view.</summary>
@@ -643,6 +661,8 @@ public class TreeView : TemplatedControl
         try
         {
             var stack = new Stack<object>();
+            // Closing everything leaves the roots as they are: what lies directly under them stays in sight.
+            var roots = new HashSet<object>(Roots.OfType<object>());
             foreach (var root in Roots)
             {
                 if (root is not null)
@@ -665,13 +685,16 @@ public class TreeView : TemplatedControl
                 }
                 if (item is TreeViewItem tvi)
                 {
-                    tvi.SetCurrentValue(TreeViewItem.IsExpandedProperty, expanded);
+                    if (expanded || !roots.Contains(item))
+                    {
+                        tvi.SetCurrentValue(TreeViewItem.IsExpandedProperty, expanded);
+                    }
                 }
                 else if (expanded)
                 {
                     _expanded.Add(item);
                 }
-                else
+                else if (!roots.Contains(item))
                 {
                     _expanded.Remove(item);
                 }
@@ -832,6 +855,10 @@ public class TreeView : TemplatedControl
         }
     }
 
+    /// <summary>
+    /// The tree's keys: the arrows, Home / End and PageUp / PageDown move; → opens a folder or enters it, ← closes it
+    /// or goes to its parent; Enter and Space select a row and toggle a folder.
+    /// </summary>
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -894,6 +921,7 @@ public class TreeView : TemplatedControl
         }
     }
 
+    /// <summary>Typed text jumps to the next row whose label starts with it.</summary>
     protected override void OnTextInput(TextInputEventArgs e)
     {
         base.OnTextInput(e);
@@ -947,6 +975,7 @@ public class TreeView : TemplatedControl
 
     #region Lifecycle
 
+    /// <summary>Finds the rows panel of the template and gives it the rows, the selection highlight and the colors.</summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -967,6 +996,7 @@ public class TreeView : TemplatedControl
 
     // The data may outlive the view (a view model): the tree listens to its collections only while it is attached, so
     // the data does not keep it alive, and rebuilds from the data when it comes back to show what changed meanwhile.
+    /// <summary>Starts listening to the data's collections and rebuilds the rows from the data.</summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -978,6 +1008,7 @@ public class TreeView : TemplatedControl
         Rebuild(animate: false);
     }
 
+    /// <summary>Stops listening to the data's collections.</summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -985,6 +1016,7 @@ public class TreeView : TemplatedControl
         UpdateSubscriptions([]);
     }
 
+    /// <summary>Builds the rows from the data when the tree is initialized before its template is applied.</summary>
     protected override void OnInitialized()
     {
         base.OnInitialized();
@@ -994,6 +1026,7 @@ public class TreeView : TemplatedControl
         }
     }
 
+    /// <summary>Rebuilds the rows or the colors when a property they depend on changes.</summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

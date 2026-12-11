@@ -1,0 +1,106 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Yuri.Rider.Controls"
+        xmlns:motion="using:Yuri.Rider.Motion">
+    <!--
+        Ported from TKCode.Arc (src/TKCode.Arc/Menus/DropdownMenu/Themes/DropdownMenuTheme.axaml), MIT license. The look
+        is Arc's: the built-in trigger is a small secondary button with the icon (16 px, in the secondary text color), the
+        label and a chevron of 15 px that turns 180 degrees while the menu is open; hover, press and open change its
+        border and fill only (it anchors the menu, so it never scales). The label is a plain text slot: Arc's rises in
+        from a blur while its width springs. The colors are the editor palette's ("Editor" brushes) instead of Arc's
+        tokens. A custom Trigger (Controls/Menus/DropdownMenu.cs) takes the built-in one's place.
+        A keyed ControlTheme is found at runtime only from Resources: the theme is in Styles.Resources.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ControlTheme x:Key="{x:Type controls:DropdownMenu}" TargetType="controls:DropdownMenu">
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:DropdownMenu">
+                        <Panel>
+                            <controls:ArcButton Name="PART_Trigger"
+                                                Variant="Secondary"
+                                                Size="{TemplateBinding Size}"
+                                                IsPressScaleEnabled="False"
+                                                HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <controls:Glyph Name="PART_TriggerIcon"
+                                                    Data="{TemplateBinding Icon}"
+                                                    IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                    Size="16"
+                                                    Foreground="{DynamicResource EditorTextSecondary}"
+                                                    VerticalAlignment="Center" />
+                                    <TextBlock Name="PART_Label"
+                                               Text="{TemplateBinding Label}"
+                                               VerticalAlignment="Center" />
+                                    <controls:Glyph Name="PART_Chevron"
+                                                    Data="{x:Static controls:Icons.ChevronDown}"
+                                                    Size="15"
+                                                    StrokeThickness="1.8"
+                                                    RenderTransformOrigin="50%,50%"
+                                                    RenderTransform="rotate(0deg)"
+                                                    VerticalAlignment="Center" />
+                                </StackPanel>
+                            </controls:ArcButton>
+                            <ContentPresenter Name="PART_TriggerPresenter"
+                                              Content="{TemplateBinding Trigger}" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="ClipToBounds" Value="False" />
+
+                <Style Selector="^ /template/ controls|Glyph#PART_Chevron">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorTextMuted}" />
+                    <Setter Property="Transitions">
+                        <Transitions>
+                            <motion:MotionTransformOperationsTransition Property="RenderTransform" Tween="Spring" />
+                        </Transitions>
+                    </Setter>
+                </Style>
+                <Style Selector="^ /template/ ContentPresenter#PART_TriggerPresenter">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+
+                <!-- The trigger anchors the menu, so hover, press and open answer in color only. -->
+                <Style Selector="^ /template/ controls|ArcButton#PART_Trigger:pointerover">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorderStrong}" />
+                </Style>
+                <Style Selector="^ /template/ controls|ArcButton#PART_Trigger:pressed">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorderStrong}" />
+                    <Setter Property="Background" Value="{DynamicResource MenuTriggerPressed}" />
+                </Style>
+                <Style Selector="^:open /template/ controls|ArcButton#PART_Trigger">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorderStrong}" />
+                    <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                </Style>
+                <Style Selector="^:open /template/ controls|Glyph#PART_Chevron">
+                    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+                </Style>
+
+                <!-- Variant=Ghost: the border stays clear while hovered, pressed or open. -->
+                <Style Selector="^:ghost">
+                    <Style Selector="^ /template/ controls|ArcButton#PART_Trigger:pointerover">
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                    </Style>
+                    <Style Selector="^ /template/ controls|ArcButton#PART_Trigger:pressed">
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                    </Style>
+                    <Style Selector="^:open /template/ controls|ArcButton#PART_Trigger">
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                    </Style>
+                </Style>
+
+                <Style Selector="^:custom-trigger">
+                    <Style Selector="^ /template/ controls|ArcButton#PART_Trigger">
+                        <Setter Property="IsVisible" Value="False" />
+                    </Style>
+                    <Style Selector="^ /template/ ContentPresenter#PART_TriggerPresenter">
+                        <Setter Property="IsVisible" Value="True" />
+                    </Style>
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

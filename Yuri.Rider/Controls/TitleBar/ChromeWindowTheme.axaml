@@ -1,0 +1,55 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Yuri.Rider.Controls">
+    <!--
+        Ported from TKCode.Arc (src/TKCode.Arc/Content/ArcWindow/Themes/ArcWindowTheme.axaml), MIT license. The window's
+        background with its title bar over the content inside a visual layer manager. PART_VisualLayerManager is the name
+        Avalonia's Window looks for to switch on its overlay layer, which hosts popups' and tooltips' adorners for the bar and
+        the content alike. PART_Root steps in by the off-screen margin while maximized (ChromeWindow.SyncOffScreenMargin). On
+        Windows, :top-edge draws the top frame line DWM leaves out of a window that extends into its title bar, so all four
+        edges match; on Linux :frame-edge draws the frame X11 takes away. The content is not wrapped in an overlay host, as
+        Arc's is: the app's dialogs are windows of their own.
+        A keyed ControlTheme is found at runtime only from Resources.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ControlTheme x:Key="{x:Type controls:ChromeWindow}" TargetType="controls:ChromeWindow">
+                <Setter Property="Background" Value="{DynamicResource EditorBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:ChromeWindow">
+                        <Panel>
+                            <Border Name="PART_TransparencyFallback" IsHitTestVisible="False" />
+                            <Border Name="PART_Root" Background="{TemplateBinding Background}">
+                                <VisualLayerManager Name="PART_VisualLayerManager" EnableOverlayLayer="True">
+                                    <DockPanel>
+                                        <ContentPresenter Name="PART_TitleBarPresenter"
+                                                          DockPanel.Dock="Top"
+                                                          Content="{TemplateBinding TitleBar}"
+                                                          IsVisible="{TemplateBinding IsTitleBarVisible}" />
+                                        <ContentPresenter Name="PART_ContentPresenter"
+                                                          Content="{TemplateBinding Content}"
+                                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                    </DockPanel>
+                                </VisualLayerManager>
+                            </Border>
+                            <Border Name="PART_FrameEdge" IsHitTestVisible="False" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:linux-extended">
+                    <Setter Property="WindowDecorations" Value="BorderOnly" />
+                </Style>
+                <Style Selector="^:top-edge /template/ Border#PART_Root">
+                    <Setter Property="BorderBrush" Value="{DynamicResource ChromeBorder}" />
+                    <Setter Property="BorderThickness" Value="0,1,0,0" />
+                </Style>
+                <Style Selector="^:frame-edge /template/ Border#PART_FrameEdge">
+                    <Setter Property="BorderBrush" Value="{DynamicResource ChromeBorder}" />
+                    <Setter Property="BorderThickness" Value="1" />
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

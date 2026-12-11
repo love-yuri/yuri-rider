@@ -1,8 +1,7 @@
 // Vendored from TKCode.Arc 1.3.2 (https://github.com/AIDotNet/TKCode.Arc, MIT), Tables/_SharedA/TablesTreeRowsPanel.cs.
 // Only the open / close motion differs from upstream: folders open on a 0.25 s spring with a short 15 ms row
 // stagger instead of the library's 0.4 s spring and 35 ms stagger (upstream hard-codes both and exposes no knob).
-using TKCode.Arc.Motion;
-using TKCode.Arc.Primitives;
+using Yuri.Rider.Motion;
 using Avalonia;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
@@ -28,14 +27,14 @@ internal sealed class TablesTreeRowMotion
     /// <summary>Horizontal offset a leaving row travels to (TreeView -4px).</summary>
     public double ExitOffset { get; init; }
 
-    public TimeSpan EnterFade { get; init; } = ArcMotionPresets.Fast;
+    public TimeSpan EnterFade { get; init; } = MotionPresets.Fast;
 
-    public Easing EnterFadeEasing { get; init; } = ArcEasings.Standard;
+    public Easing EnterFadeEasing { get; init; } = MotionEasings.Standard;
 
-    public TimeSpan ExitFade { get; init; } = ArcMotionPresets.Fast;
+    public TimeSpan ExitFade { get; init; } = MotionPresets.Fast;
 
     /// <summary>Duration of the per-row reveal used for decorations such as branch lines.</summary>
-    public TimeSpan RevealDuration { get; init; } = ArcMotionPresets.Standard;
+    public TimeSpan RevealDuration { get; init; } = MotionPresets.Standard;
 
     /// <summary>Rows animated per inserted or removed run; the rest of a long run appears at once.</summary>
     public int AnimatedRunCap { get; init; } = 48;
@@ -116,7 +115,7 @@ internal abstract class TablesTreeRow : Control
 /// <see cref="SetRows"/>; the panel diffs it by key, so opened branches grow in (each row's height springs from
 /// zero, on a quick spring) and closed ones shrink away while their rows fade, without per-row controls staying alive.
 /// Only rows near the viewport animate (up to <see cref="TablesTreeRowMotion.AnimatedRunCap"/> per run), so
-/// thousands of rows cost the same as a screenful. A <see cref="Primitives.GlidingIndicator"/> under the rows
+/// thousands of rows cost the same as a screenful. A <see cref="GlidingIndicator"/> under the rows
 /// marks the selected / current row and glides between rows (P7).
 /// Row motion is code-driven (one <see cref="MotionValue{T}"/> clock per opened or closed run): rows are pooled
 /// and self-drawn, and each row's height, delay and fade depend on its place in the run, which ControlTheme
@@ -157,7 +156,7 @@ internal abstract class TablesTreeRowsPanel : Control
 
     protected TablesTreeRowsPanel()
     {
-        Highlight = new GlidingIndicator { Spring = ArcSpring.Morph };
+        Highlight = new GlidingIndicator { Spring = MotionSpring.Morph };
         LogicalChildren.Add(Highlight);
         VisualChildren.Add(Highlight);
         EffectiveViewportChanged += OnEffectiveViewportChanged;
@@ -214,7 +213,7 @@ internal abstract class TablesTreeRowsPanel : Control
         {
             newIndex.TryAdd(KeyOf(rows[i]), i);
         }
-        var canAnimate = animate && IsLoaded && ArcMotion.GetEffectiveLevel(this) == ArcMotionLevel.Full && old.Count > 0
+        var canAnimate = animate && IsLoaded && MotionPolicy.GetEffectiveLevel(this) == MotionLevel.Full && old.Count > 0
                          && rows.Count <= Motion.BulkLimit && old.Count <= Motion.BulkLimit;
         List<Run>? removed = null;
         List<Run>? inserted = null;
@@ -424,7 +423,7 @@ internal abstract class TablesTreeRowsPanel : Control
     private readonly record struct AnimEntry(int Index, EnterBlock Block, int Order);
 
     // The height of an opening branch grows on a 0.25 s spring: snappy, but a motion the eye can follow.
-    private static double SettleSeconds => ArcMotionPresets.Quick.EstimateSettle().TotalSeconds;
+    private static double SettleSeconds => MotionPresets.Quick.EstimateSettle().TotalSeconds;
 
     private void StartBlock(EnterBlock block)
     {
@@ -497,7 +496,7 @@ internal abstract class TablesTreeRowsPanel : Control
         {
             return 1;
         }
-        var (x, _) = SpringSolver.Evaluate(ArcMotionPresets.Quick, s0 - 1, 0, t);
+        var (x, _) = SpringSolver.Evaluate(MotionPresets.Quick, s0 - 1, 0, t);
         return Math.Clamp(1 + x, 0, 1);
     }
 
@@ -507,7 +506,7 @@ internal abstract class TablesTreeRowsPanel : Control
         {
             return 0;
         }
-        var (x, _) = SpringSolver.Evaluate(ArcMotionPresets.Quick, 1, 0, t);
+        var (x, _) = SpringSolver.Evaluate(MotionPresets.Quick, 1, 0, t);
         return Math.Clamp(x, 0, 1);
     }
 
@@ -910,7 +909,7 @@ internal abstract class TablesTreeRowsPanel : Control
         {
             var y = gap.Top;
             var p = Math.Clamp(gap.Time / Math.Max(Motion.ExitFade.TotalSeconds, 1e-6), 0, 1);
-            var eased = ArcEasings.Standard.Ease(p);
+            var eased = MotionEasings.Standard.Ease(p);
             for (var k = 0; k < gap.Models.Length; k++)
             {
                 var height = gap.Heights0[k] * gap.Factor;
@@ -949,12 +948,12 @@ internal abstract class TablesTreeRowsPanel : Control
         var offset = 0.0;
         if (Motion.EnterOffset != 0 && block.Time < block.Duration)
         {
-            var (x, _) = SpringSolver.Evaluate(ArcMotionPresets.Quick, 1, 0, t);
+            var (x, _) = SpringSolver.Evaluate(MotionPresets.Quick, 1, 0, t);
             offset = Motion.EnterOffset * Math.Clamp(x, -0.2, 1);
         }
         var reveal = block.Time >= block.Duration
             ? 1
-            : ArcEasings.Enter.Ease(Math.Clamp(t / Math.Max(Motion.RevealDuration.TotalSeconds, 1e-6), 0, 1));
+            : MotionEasings.Enter.Ease(Math.Clamp(t / Math.Max(Motion.RevealDuration.TotalSeconds, 1e-6), 0, 1));
         row.SetMotion(opacity, offset, reveal);
     }
 

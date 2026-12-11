@@ -1,0 +1,142 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Yuri.Rider.Controls"
+        xmlns:motion="using:Yuri.Rider.Motion">
+    <!--
+        Ported from TKCode.Arc (src/TKCode.Arc/Toggles/Switch/Themes/SwitchTheme.axaml), MIT license. The look is Arc's: a
+        track 42 × 24 and fully rounded, the control track color when off (the hover one under the pointer) and the "on"
+        color when on; a thumb of 18 that sits 3 px inside the track and travels 18 px, widening to 23 while pressed with
+        its far edge staying where it is; a label 12 px to the right of the track when there is one; a 2 px focus ring
+        whose inner edge is 2 px outside the track, from the keyboard only; at least 44 tall. The colors are the control
+        tokens of App.axaml (ControlOn, ControlTrack...) instead of Arc's. The focus ring is in the template (Arc builds it
+        when first needed), and the transitions are always declared (Arc switches them with a motion-level pseudo-class).
+        A keyed ControlTheme is found at runtime only from Resources: the theme is in Styles.Resources.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ControlTheme x:Key="{x:Type controls:Switch}" TargetType="controls:Switch">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:Switch">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent">
+                            <Panel Name="PART_TrackHost"
+                                   Width="42"
+                                   Height="24"
+                                   VerticalAlignment="Center">
+                                <!-- The ring sits under the track, 2 px outside it. -->
+                                <Border Name="PART_FocusRing"
+                                        IsHitTestVisible="False"
+                                        IsVisible="False"
+                                        Margin="-4"
+                                        CornerRadius="9999"
+                                        BorderThickness="2"
+                                        BorderBrush="{DynamicResource FocusRing}" />
+                                <Border Name="PART_Track" CornerRadius="9999" />
+                                <Border Name="PART_TrackOn"
+                                        Opacity="0"
+                                        CornerRadius="9999"
+                                        Background="{DynamicResource ControlOn}" />
+                                <Panel Margin="3">
+                                    <!-- The host carries the position as a render-only translate driven by ThumbOffset (set in
+                                         Switch.cs). The thumb keeps its own transform for the stretch. -->
+                                    <Panel Name="PART_ThumbHost"
+                                           HorizontalAlignment="Left"
+                                           VerticalAlignment="Center"
+                                           RenderTransformOrigin="0%,50%">
+                                        <Border Name="PART_Thumb"
+                                                Width="{TemplateBinding ThumbWidth}"
+                                                Height="18"
+                                                RenderTransformOrigin="50%,50%"
+                                                CornerRadius="9999"
+                                                BoxShadow="{DynamicResource ControlThumbShadow}" />
+                                    </Panel>
+                                </Panel>
+                            </Panel>
+                            <ContentPresenter Name="PART_Label"
+                                              Margin="12,0,0,0"
+                                              VerticalAlignment="Center"
+                                              IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter>
+
+                <Setter Property="MinHeight" Value="44" />
+                <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="controls:Switch.ThumbWidth" Value="18" />
+                <!-- The off position is set, not left at the default: a styled value that falls back to the default while a
+                     transition runs raises no change, so turning off from a press would finish the press glide first. -->
+                <Setter Property="controls:Switch.ThumbOffset" Value="0" />
+                <!-- The focus ring sits outside the control. -->
+                <Setter Property="ClipToBounds" Value="False" />
+
+                <!-- Base fills live in styles (not the template) so state styles can override them. -->
+                <Style Selector="^ /template/ Border#PART_Track">
+                    <Setter Property="Background" Value="{DynamicResource ControlTrack}" />
+                </Style>
+                <Style Selector="^ /template/ Border#PART_Thumb">
+                    <Setter Property="Background" Value="{DynamicResource ControlThumb}" />
+                </Style>
+
+                <Style Selector="^:pressed">
+                    <Setter Property="controls:Switch.ThumbWidth" Value="23" />
+                </Style>
+                <Style Selector="^:checked">
+                    <Setter Property="controls:Switch.ThumbOffset" Value="18" />
+                    <Style Selector="^ /template/ Border#PART_TrackOn">
+                        <Setter Property="Opacity" Value="1" />
+                    </Style>
+                    <Style Selector="^ /template/ Border#PART_Thumb">
+                        <Setter Property="Background" Value="{DynamicResource ControlThumbOn}" />
+                    </Style>
+                </Style>
+                <Style Selector="^:checked:pressed">
+                    <Setter Property="controls:Switch.ThumbOffset" Value="13" />
+                </Style>
+                <Style Selector="^:not(:checked):pointerover /template/ Border#PART_Track">
+                    <Setter Property="Background" Value="{DynamicResource ControlTrackHover}" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.5" />
+                    <Setter Property="Cursor" Value="No" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+
+                <!-- The thumb glides on a critically damped 0.3 s spring; the press stretch uses the snappy one. -->
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <motion:SpringDoubleTransition Property="controls:Switch.ThumbWidth" Spring="Snappy" />
+                        <motion:SpringDoubleTransition Property="controls:Switch.ThumbOffset" VisualDuration="0.3" Bounce="0" />
+                    </Transitions>
+                </Setter>
+                <Style Selector="^ /template/ Border#PART_Track">
+                    <Setter Property="Transitions">
+                        <Transitions>
+                            <motion:MotionBrushTransition Property="Background" />
+                        </Transitions>
+                    </Setter>
+                </Style>
+                <Style Selector="^ /template/ Border#PART_TrackOn">
+                    <Setter Property="Transitions">
+                        <Transitions>
+                            <motion:MotionDoubleTransition Property="Opacity" Tween="Standard" />
+                        </Transitions>
+                    </Setter>
+                </Style>
+                <Style Selector="^ /template/ Border#PART_Thumb">
+                    <Setter Property="Transitions">
+                        <Transitions>
+                            <motion:MotionBrushTransition Property="Background" Tween="Standard" />
+                        </Transitions>
+                    </Setter>
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

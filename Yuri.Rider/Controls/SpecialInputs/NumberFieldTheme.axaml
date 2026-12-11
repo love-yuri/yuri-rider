@@ -1,0 +1,483 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Yuri.Rider.Controls"
+        xmlns:motion="using:Yuri.Rider.Motion">
+    <!--
+        Ported from TKCode.Arc (src/TKCode.Arc/SpecialInputs/NumberField/Themes/NumberFieldTheme.axaml, and the field theme it
+        composes, src/TKCode.Arc/TextFields/_Shared/Themes: FieldFrameTheme.axaml and FieldIconButtonTheme.axaml), MIT license.
+        The look is Arc's: a pill-shaped shell (a 1 px hairline on the surface, the control radius 18) that is 164 / 196 / 228
+        px wide by size with a 3 px inset (4 at the large size) and at least 36 / 44 / 50 px tall, unless Width is set; a
+        square stepper of 28 / 34 / 40 px with a 14 px corner radius (13 at the large size) at each end of the shell, 2 px
+        from the value, each with a 16 px minus or plus glyph (stroke 1.75) in the text's secondary color; the value in
+        tabular digits of 14 / 16 / 18 px medium weight that roll like an odometer, centered between the steppers; hover
+        answers with a stronger hairline and keyboard focus with the text's color, the shell shows the caret and the
+        selection of the editor over the digits, a stepper dims to 32% at a limit, and a limit note of 12 px in the limit
+        color sits above the shell while a press meets a limit. The field has no label here (the window draws its own), so
+        the row above the shell is on screen only while the note is.
+        The colors are the editor palette's ("Editor" brushes) and the brushes this file defines (the colors Arc mixes in
+        OKLab, computed with Arc's own mix), instead of Arc's tokens. The steppers' focus ring is in their template (Arc
+        builds it when first needed): 2 px, 4 px outside the stepper, from the keyboard only. The shell itself has no ring,
+        as in Arc: its border is the focus indicator. The transitions are always declared (Arc switches them with a
+        motion-level pseudo-class), and the tint that a press at a limit leaves under reduced motion is selected by the
+        :limit-tint pseudo-class the control sets (Arc selects it with :strain:not(:motion-full)).
+        A keyed ControlTheme is found at runtime only from Resources: the themes are in Styles.Resources.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- Arc's mixes, light: the selection wash of an editor (the foreground at 16%); the limit color (72% warning
+                     into the foreground), which also tints a refused stepper and, without full motion, the number; the shell
+                     while a typed value passes a limit (55% warning into the border, 5% into the surface; 80% while focused);
+                     a pressed stepper (10% foreground into the surface). -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="FieldSelectionFill" Color="#290B0B0B" />
+                    <SolidColorBrush x:Key="NumberFieldLimit" Color="#794E13" />
+                    <SolidColorBrush x:Key="NumberFieldWarnBorder" Color="#C8A47B" />
+                    <SolidColorBrush x:Key="NumberFieldWarnSurface" Color="#FBF7F4" />
+                    <SolidColorBrush x:Key="NumberFieldWarnBorderFocus" Color="#B88446" />
+                    <SolidColorBrush x:Key="NumberFieldStepPressed" Color="#E3E3E3" />
+                </ResourceDictionary>
+                <!-- The same, dark: the limit color is 88% warning into the foreground. -->
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="FieldSelectionFill" Color="#29F2F2F2" />
+                    <SolidColorBrush x:Key="NumberFieldLimit" Color="#FEC148" />
+                    <SolidColorBrush x:Key="NumberFieldWarnBorder" Color="#997635" />
+                    <SolidColorBrush x:Key="NumberFieldWarnSurface" Color="#22201C" />
+                    <SolidColorBrush x:Key="NumberFieldWarnBorderFocus" Color="#D09B2C" />
+                    <SolidColorBrush x:Key="NumberFieldStepPressed" Color="#2B2B2B" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!--
+                The shell of a field (Controls/SpecialInputs/FieldFrame.cs): a 1 px border with a slot before and after its
+                content, 2 px (here) from it. Hover and focus darken the border only (no halo, no size change); invalid wins
+                over both; a disabled field fades to 0.5 on the muted surface.
+            -->
+            <ControlTheme x:Key="{x:Type controls:FieldFrame}" TargetType="controls:FieldFrame">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:FieldFrame">
+                        <Border Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Padding="{TemplateBinding Padding}">
+                            <DockPanel>
+                                <ContentPresenter Name="PART_Prefix"
+                                                  DockPanel.Dock="Left"
+                                                  VerticalAlignment="Center"
+                                                  IsVisible="{TemplateBinding Prefix, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                  Content="{TemplateBinding Prefix}" />
+                                <ContentPresenter Name="PART_Suffix"
+                                                  DockPanel.Dock="Right"
+                                                  VerticalAlignment="Center"
+                                                  IsVisible="{TemplateBinding Suffix, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                  Content="{TemplateBinding Suffix}" />
+                                <ContentPresenter Name="PART_ContentPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </DockPanel>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <!-- Heights 36 / 44 / 50 (Arc: ControlSize), inline padding 10 / 12 / 14 (Arc: InlinePadding), 8 px (Arc:
+                     AffixSpacing) between a slot and the content. The number field's theme replaces the padding and the gap. -->
+                <Setter Property="MinHeight" Value="44" />
+                <Setter Property="controls:FieldFrame.Spacing" Value="8" />
+                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="Background" Value="{DynamicResource EditorSurface}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource EditorBorderStrong}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="18" />
+                <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="ClipToBounds" Value="False" />
+
+                <Style Selector="^:small">
+                    <Setter Property="MinHeight" Value="36" />
+                    <Setter Property="Padding" Value="10,0" />
+                </Style>
+                <Style Selector="^:large">
+                    <Setter Property="MinHeight" Value="50" />
+                    <Setter Property="Padding" Value="14,0" />
+                </Style>
+
+                <Style Selector="^:pointerover:not(:invalid):not(:disabled):not(:readonly)">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorForeground}" />
+                </Style>
+                <Style Selector="^:focus-active">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorForeground}" />
+                </Style>
+                <Style Selector="^:invalid">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorDanger}" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.5" />
+                    <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                </Style>
+
+                <!-- Colors on the fast tween. -->
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <motion:MotionBrushTransition Property="BorderBrush" />
+                        <motion:MotionBrushTransition Property="Background" />
+                    </Transitions>
+                </Setter>
+            </ControlTheme>
+
+            <!--
+                A small icon button inside a field's shell (Controls/SpecialInputs/FieldIconButton.cs): 30 × 30 (Arc:
+                ButtonSize) with the control radius, no fill at rest and the muted surface under the pointer, a glyph in the
+                text's secondary color that turns to the text's color on hover, and the 2 px focus ring from the keyboard.
+                The number field's theme sizes and colors its steppers.
+            -->
+            <ControlTheme x:Key="{x:Type controls:FieldIconButton}" TargetType="controls:FieldIconButton">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:FieldIconButton">
+                        <Panel Name="PART_Host">
+                            <Border Name="PART_Surface"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="{TemplateBinding CornerRadius}">
+                                <ContentPresenter Name="PART_ContentPresenter"
+                                                  HorizontalContentAlignment="Center"
+                                                  VerticalContentAlignment="Center"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            </Border>
+                            <!-- A 2 px ring 4 px outside the button (2 px outside its edge), from the keyboard only, with the
+                                 button's corner radius plus 4 so the two stay concentric. -->
+                            <Border Name="PART_FocusRing"
+                                    IsHitTestVisible="False"
+                                    IsVisible="False"
+                                    Margin="-4"
+                                    CornerRadius="{TemplateBinding FocusRingRadius}"
+                                    BorderThickness="2"
+                                    BorderBrush="{DynamicResource FocusRing}" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+
+                <!-- 30 (Arc: ButtonSize), the control radius (18), the ring's radius (Arc: FocusRingRadius, 22). -->
+                <Setter Property="Width" Value="30" />
+                <Setter Property="Height" Value="30" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource EditorTextMuted}" />
+                <Setter Property="CornerRadius" Value="18" />
+                <Setter Property="controls:FieldIconButton.FocusRingRadius" Value="22" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="ClipToBounds" Value="False" />
+
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                    <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+
+                <!-- Colors on the fast tween; the press scale releases on Arc's CSS spring. -->
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <motion:MotionBrushTransition Property="Background" />
+                        <motion:MotionBrushTransition Property="Foreground" />
+                        <motion:MotionTransformOperationsTransition Property="RenderTransform" Tween="Spring" />
+                    </Transitions>
+                </Setter>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type controls:NumberField}" TargetType="controls:NumberField">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:NumberField">
+                        <Panel>
+                            <!-- The rows of the field, top to bottom: the note, then the shell. -->
+                            <StackPanel>
+                                <!-- Arc .head: as wide as the shell, so the limit note sits over the stepper it answers. The
+                                     control shows this row only while the note is shown. -->
+                                <Grid Name="PART_Head" ColumnDefinitions="*,Auto">
+                                    <controls:NumberFieldLimitNote Name="PART_LimitNote"
+                                                                  Grid.Column="1"
+                                                                  TextWrapping="NoWrap"
+                                                                  VerticalAlignment="Bottom" />
+                                </Grid>
+                                <controls:FieldFrame Name="PART_Frame"
+                                                    Size="{TemplateBinding Size}"
+                                                    IsInvalid="{TemplateBinding IsInvalid}"
+                                                    IsReadOnly="{TemplateBinding IsReadOnly}"
+                                                    IsFocusActive="{TemplateBinding IsFocused}">
+                                    <controls:FieldFrame.Prefix>
+                                        <controls:FieldIconButton Name="PART_DecreaseButton" Classes="step">
+                                            <controls:NumberFieldStepGlyph Name="PART_DecreaseGlyph" />
+                                        </controls:FieldIconButton>
+                                    </controls:FieldFrame.Prefix>
+                                    <controls:FieldFrame.Suffix>
+                                        <controls:FieldIconButton Name="PART_IncreaseButton" Classes="step">
+                                            <controls:NumberFieldStepGlyph Name="PART_IncreaseGlyph" IsPlus="True" />
+                                        </controls:FieldIconButton>
+                                    </controls:FieldFrame.Suffix>
+                                    <!-- The number is one centered group; the editor overlays it and draws its text only
+                                         while a draft is open. -->
+                                    <Panel>
+                                        <controls:NumberFieldValueGroup Name="PART_ValueGroup" Background="Transparent">
+                                            <controls:RollingDigits Name="PART_Digits" />
+                                            <TextPresenter Name="PART_TextPresenter"
+                                                           Text="{TemplateBinding Text, Mode=TwoWay}"
+                                                           CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                                           CaretIndex="{TemplateBinding CaretIndex}"
+                                                           SelectionStart="{TemplateBinding SelectionStart}"
+                                                           SelectionEnd="{TemplateBinding SelectionEnd}"
+                                                           TextAlignment="Left"
+                                                           TextWrapping="NoWrap"
+                                                           SelectionBrush="{TemplateBinding SelectionBrush}"
+                                                           CaretBrush="{TemplateBinding CaretBrush}" />
+                                        </controls:NumberFieldValueGroup>
+                                    </Panel>
+                                </controls:FieldFrame>
+                            </StackPanel>
+                            <controls:SpecialInputsLiveRegion Name="PART_LiveRegion" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                <!-- 16 px (Arc: TypeBase), 14 at the small size (TypeSM) and 18 at the large one (TypeLG), medium weight. -->
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="FontFeatures" Value="tnum" />
+                <Setter Property="CaretBrush" Value="{DynamicResource EditorForeground}" />
+                <Setter Property="SelectionBrush" Value="{DynamicResource FieldSelectionFill}" />
+                <Setter Property="ClipToBounds" Value="False" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="Cursor" Value="Arrow" />
+
+                <Style Selector="^:small">
+                    <Setter Property="FontSize" Value="14" />
+                </Style>
+                <Style Selector="^:large">
+                    <Setter Property="FontSize" Value="18" />
+                </Style>
+
+                <!-- The row above the shell: 8 px above the shell (Arc: HeadMargin); the note is 12 px (Arc: TypeXS) medium
+                     in the limit color on a 1.4 line (Arc: NoteLineHeight), 12 px from a label (Arc: NoteMargin). -->
+                <Style Selector="^ /template/ Grid#PART_Head">
+                    <Setter Property="Margin" Value="0,0,0,8" />
+                    <Setter Property="HorizontalAlignment" Value="Left" />
+                </Style>
+                <Style Selector="^ /template/ controls|NumberFieldLimitNote#PART_LimitNote">
+                    <Setter Property="Margin" Value="12,0,0,0" />
+                    <Setter Property="Foreground" Value="{DynamicResource NumberFieldLimit}" />
+                    <Setter Property="FontSize" Value="12" />
+                    <Setter Property="FontWeight" Value="Medium" />
+                    <Setter Property="LineHeight" Value="16.8" />
+                </Style>
+
+                <!-- Shell width by size (Arc: 164 / 196 / 228), its 3 px inset (4 at the large size), and the steppers: 28 /
+                     34 / 40 px (Arc: StepSize), a 14 px corner radius (13 at the large size) and a focus ring radius 4 px
+                     more (Arc: StepRadius, StepRingRadius). -->
+                <Style Selector="^:small">
+                    <Style Selector="^ /template/ Grid#PART_Head">
+                        <Setter Property="Width" Value="164" />
+                    </Style>
+                    <Style Selector="^ /template/ controls|FieldFrame#PART_Frame">
+                        <Setter Property="Width" Value="164" />
+                        <Setter Property="Padding" Value="3" />
+                    </Style>
+                    <Style Selector="^ /template/ controls|FieldIconButton.step">
+                        <Setter Property="Width" Value="28" />
+                        <Setter Property="Height" Value="28" />
+                        <Setter Property="CornerRadius" Value="14" />
+                        <Setter Property="controls:FieldIconButton.FocusRingRadius" Value="18" />
+                    </Style>
+                </Style>
+                <Style Selector="^:medium">
+                    <Style Selector="^ /template/ Grid#PART_Head">
+                        <Setter Property="Width" Value="196" />
+                    </Style>
+                    <Style Selector="^ /template/ controls|FieldFrame#PART_Frame">
+                        <Setter Property="Width" Value="196" />
+                        <Setter Property="Padding" Value="3" />
+                    </Style>
+                    <Style Selector="^ /template/ controls|FieldIconButton.step">
+                        <Setter Property="Width" Value="34" />
+                        <Setter Property="Height" Value="34" />
+                        <Setter Property="CornerRadius" Value="14" />
+                        <Setter Property="controls:FieldIconButton.FocusRingRadius" Value="18" />
+                    </Style>
+                </Style>
+                <Style Selector="^:large">
+                    <Style Selector="^ /template/ Grid#PART_Head">
+                        <Setter Property="Width" Value="228" />
+                    </Style>
+                    <Style Selector="^ /template/ controls|FieldFrame#PART_Frame">
+                        <Setter Property="Width" Value="228" />
+                        <Setter Property="Padding" Value="4" />
+                    </Style>
+                    <Style Selector="^ /template/ controls|FieldIconButton.step">
+                        <Setter Property="Width" Value="40" />
+                        <Setter Property="Height" Value="40" />
+                        <Setter Property="CornerRadius" Value="13" />
+                        <Setter Property="controls:FieldIconButton.FocusRingRadius" Value="17" />
+                    </Style>
+                </Style>
+                <!-- An explicit Width: the shell and the row above it stretch to it instead of the size's width. -->
+                <Style Selector="^:sized">
+                    <Style Selector="^ /template/ Grid#PART_Head">
+                        <Setter Property="Width" Value="NaN" />
+                        <Setter Property="HorizontalAlignment" Value="Stretch" />
+                    </Style>
+                    <Style Selector="^ /template/ controls|FieldFrame#PART_Frame">
+                        <Setter Property="Width" Value="NaN" />
+                        <Setter Property="HorizontalAlignment" Value="Stretch" />
+                    </Style>
+                </Style>
+
+                <!-- Arc .control: a hairline shell; hover BorderStrong, focus Foreground, a typed value past a limit a calm
+                     warning tint. Keyboard focus on a stepper does not darken it. -->
+                <Style Selector="^ /template/ controls|FieldFrame#PART_Frame">
+                    <Setter Property="HorizontalAlignment" Value="Left" />
+                    <!-- 2 px between a stepper and the value (Arc: ShellGap). -->
+                    <Setter Property="controls:FieldFrame.Spacing" Value="2" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorder}" />
+                </Style>
+                <Style Selector="^ /template/ controls|FieldFrame#PART_Frame:focus-active">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorder}" />
+                </Style>
+                <Style Selector="^ /template/ controls|FieldFrame#PART_Frame:pointerover">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorderStrong}" />
+                </Style>
+                <Style Selector="^:focus /template/ controls|FieldFrame#PART_Frame">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorForeground}" />
+                </Style>
+                <Style Selector="^:warn /template/ controls|FieldFrame#PART_Frame">
+                    <Setter Property="BorderBrush" Value="{DynamicResource NumberFieldWarnBorder}" />
+                    <Setter Property="Background" Value="{DynamicResource NumberFieldWarnSurface}" />
+                </Style>
+                <Style Selector="^:warn:focus /template/ controls|FieldFrame#PART_Frame">
+                    <Setter Property="BorderBrush" Value="{DynamicResource NumberFieldWarnBorderFocus}" />
+                </Style>
+                <Style Selector="^:invalid /template/ controls|FieldFrame#PART_Frame">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorDanger}" />
+                </Style>
+                <Style Selector="^:disabled /template/ controls|FieldFrame#PART_Frame">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorder}" />
+                </Style>
+
+                <!-- The value: Foreground medium tabular digits. The editor draws its text only while a draft is open (it
+                     is then the number cell); otherwise just the caret and the selection over the digits. -->
+                <Style Selector="^ /template/ controls|NumberFieldValueGroup#PART_ValueGroup">
+                    <Setter Property="Cursor" Value="IBeam" />
+                </Style>
+                <Style Selector="^:disabled /template/ controls|NumberFieldValueGroup#PART_ValueGroup">
+                    <Setter Property="Cursor" Value="No" />
+                </Style>
+                <!-- Arc's number-field wheel: snappy, the short way round, glyphs 1.05em apart with an eased fade. While a
+                     draft is typed the editor shows the text and the wheels follow without rolling. -->
+                <Style Selector="^ /template/ controls|RollingDigits#PART_Digits">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                    <Setter Property="WheelSpring" Value="Snappy" />
+                    <Setter Property="IsShortestTurn" Value="True" />
+                    <Setter Property="GlyphPitch" Value="1.05" />
+                    <Setter Property="Falloff" Value="Eased" />
+                </Style>
+                <Style Selector="^:editing /template/ controls|RollingDigits#PART_Digits">
+                    <Setter Property="IsVisible" Value="False" />
+                    <Setter Property="IsInstant" Value="True" />
+                </Style>
+                <Style Selector="^ /template/ TextPresenter#PART_TextPresenter">
+                    <Setter Property="TextElement.Foreground" Value="Transparent" />
+                    <Setter Property="SelectionForegroundBrush" Value="Transparent" />
+                </Style>
+                <Style Selector="^:editing /template/ TextPresenter#PART_TextPresenter">
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource EditorForeground}" />
+                    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource EditorForeground}" />
+                </Style>
+                <!-- Reduced (and Off) motion: no kick or shake; the number briefly takes the limit color instead. -->
+                <Style Selector="^:limit-tint /template/ controls|RollingDigits#PART_Digits">
+                    <Setter Property="Foreground" Value="{DynamicResource NumberFieldLimit}" />
+                </Style>
+
+                <!-- Arc .step: TextSecondary glyph; hover and keyboard focus SurfaceMuted + Foreground; pressed or held a
+                     deeper fill (the glyph sinks); at a limit .32 (still focusable and pressable); refused during a strain
+                     .6 in the limit color. -->
+                <Style Selector="^ /template/ controls|FieldIconButton.step">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorTextSecondary}" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <!-- The steppers do not scale: their glyph sinks instead. -->
+                    <Setter Property="controls:FieldIconButton.PressScale" Value="1" />
+                    <Setter Property="Cursor" Value="Hand" />
+                    <!-- Stepper colors on the fast tween, opacity on the standard one. -->
+                    <Setter Property="Transitions">
+                        <Transitions>
+                            <motion:MotionBrushTransition Property="Background" />
+                            <motion:MotionBrushTransition Property="Foreground" />
+                            <motion:MotionDoubleTransition Property="Opacity" Tween="Standard" />
+                        </Transitions>
+                    </Setter>
+                </Style>
+                <!-- Lucide Minus / Plus: 16px, stroke 1.75 (viewBox units). -->
+                <Style Selector="^ /template/ controls|NumberFieldStepGlyph">
+                    <Setter Property="GlyphSize" Value="16" />
+                    <Setter Property="StrokeThickness" Value="1.75" />
+                </Style>
+                <Style Selector="^ /template/ controls|FieldIconButton.step:pointerover">
+                    <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                    <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                </Style>
+                <Style Selector="^ /template/ controls|FieldIconButton.step:pressed">
+                    <Setter Property="Background" Value="{DynamicResource NumberFieldStepPressed}" />
+                    <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                </Style>
+                <Style Selector="^:decrease-pressed /template/ controls|FieldIconButton#PART_DecreaseButton">
+                    <Setter Property="Background" Value="{DynamicResource NumberFieldStepPressed}" />
+                    <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                </Style>
+                <Style Selector="^:increase-pressed /template/ controls|FieldIconButton#PART_IncreaseButton">
+                    <Setter Property="Background" Value="{DynamicResource NumberFieldStepPressed}" />
+                    <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                </Style>
+                <!-- At a limit (Arc: StepLimitOpacity .32). -->
+                <Style Selector="^:at-min /template/ controls|FieldIconButton#PART_DecreaseButton">
+                    <Setter Property="Opacity" Value="0.32" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Foreground" Value="{DynamicResource EditorTextSecondary}" />
+                    <Setter Property="Cursor" Value="No" />
+                </Style>
+                <Style Selector="^:at-max /template/ controls|FieldIconButton#PART_IncreaseButton">
+                    <Setter Property="Opacity" Value="0.32" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Foreground" Value="{DynamicResource EditorTextSecondary}" />
+                    <Setter Property="Cursor" Value="No" />
+                </Style>
+                <Style Selector="^ /template/ controls|FieldIconButton.step:focus-visible">
+                    <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                    <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                </Style>
+                <!-- Refused during a strain (Arc: StepStrainOpacity .6). -->
+                <Style Selector="^:strain-min:at-min /template/ controls|FieldIconButton#PART_DecreaseButton">
+                    <Setter Property="Opacity" Value="0.6" />
+                    <Setter Property="Foreground" Value="{DynamicResource NumberFieldLimit}" />
+                </Style>
+                <Style Selector="^:strain-max:at-max /template/ controls|FieldIconButton#PART_IncreaseButton">
+                    <Setter Property="Opacity" Value="0.6" />
+                    <Setter Property="Foreground" Value="{DynamicResource NumberFieldLimit}" />
+                </Style>
+                <!-- Disabled (Arc: StepDisabledOpacity .35). -->
+                <Style Selector="^ /template/ controls|FieldIconButton.step:disabled">
+                    <Setter Property="Opacity" Value="0.35" />
+                    <Setter Property="Cursor" Value="No" />
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

@@ -1,0 +1,187 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Yuri.Rider.Controls"
+        xmlns:motion="using:Yuri.Rider.Motion">
+    <!--
+        Ported from TKCode.Arc (src/TKCode.Arc/Buttons/Button/Themes/ButtonTheme.axaml), MIT license. The look is Arc's: a
+        1 px frame with the control radius (18), the label in 14 px medium weight, heights of 36 / 44 / 50 with 12 / 16 /
+        20 px of inline padding, and a 2 px focus ring 2 px outside the frame, from the keyboard only. The colors are the
+        editor palette's ("Editor" brushes) and the control tokens of App.axaml, instead of Arc's. The label is a plain
+        content presenter (Arc's springs to a changed label), the focus ring is in the template (Arc builds it when first
+        needed), and the transitions are always declared: they are not switched by a motion-level pseudo-class.
+        A keyed ControlTheme is found at runtime only from Resources: the theme is in Styles.Resources.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ControlTheme x:Key="{x:Type controls:ArcButton}" TargetType="controls:ArcButton">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:ArcButton">
+                        <Panel>
+                            <Border Name="PART_Frame"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter Name="PART_Label"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Border>
+                            <!-- A 2 px ring 2 px outside the frame (so 4 outside its edge), from the keyboard only. -->
+                            <Border Name="PART_FocusRing"
+                                    IsHitTestVisible="False"
+                                    IsVisible="False"
+                                    Margin="-4"
+                                    CornerRadius="22"
+                                    BorderThickness="2"
+                                    BorderBrush="{DynamicResource FocusRing}" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+
+                <Setter Property="MinHeight" Value="44" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="18" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+                <Setter Property="ClipToBounds" Value="False" />
+
+                <!-- Sizes: heights 36 / 44 / 50, inline padding 12 / 16 / 20. -->
+                <Style Selector="^:small">
+                    <Setter Property="MinHeight" Value="36" />
+                    <Setter Property="Padding" Value="12,0" />
+                </Style>
+                <Style Selector="^:large">
+                    <Setter Property="MinHeight" Value="50" />
+                    <Setter Property="Padding" Value="20,0" />
+                </Style>
+
+                <!-- Primary: foreground fill with the background's color as its text. -->
+                <Style Selector="^:primary">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorBackground}" />
+                    <Setter Property="Background" Value="{DynamicResource EditorForeground}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorForeground}" />
+                    <Style Selector="^:pointerover">
+                        <Setter Property="Opacity" Value="0.91" />
+                    </Style>
+                    <!-- Hover lifts the frame with a resting drop shadow. Kept per variant (not theme-level) so ghost and
+                         danger do not pick up a shadow they were never designed with. -->
+                    <Style Selector="^:pointerover /template/ Border#PART_Frame">
+                        <Setter Property="BoxShadow" Value="{DynamicResource ShadowResting}" />
+                    </Style>
+                    <Style Selector="^:pressed">
+                        <Setter Property="Opacity" Value="0.84" />
+                    </Style>
+                    <Style Selector="^:disabled">
+                        <Setter Property="Opacity" Value="0.52" />
+                    </Style>
+                </Style>
+
+                <Style Selector="^:secondary">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                    <Setter Property="Background" Value="{DynamicResource EditorSurface}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorder}" />
+                    <Style Selector="^:pointerover">
+                        <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                    </Style>
+                    <Style Selector="^:pointerover /template/ Border#PART_Frame">
+                        <Setter Property="BoxShadow" Value="{DynamicResource ShadowResting}" />
+                    </Style>
+                    <Style Selector="^:disabled">
+                        <Setter Property="Foreground" Value="{DynamicResource EditorTextMuted}" />
+                        <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource EditorBorder}" />
+                    </Style>
+                </Style>
+
+                <Style Selector="^:ghost">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorTextSecondary}" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                    <Style Selector="^:pointerover">
+                        <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                        <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                    </Style>
+                    <Style Selector="^:disabled">
+                        <Setter Property="Foreground" Value="{DynamicResource EditorTextMuted}" />
+                    </Style>
+                </Style>
+
+                <!-- Text: the content alone. Declared after the size styles so its zero padding and height win over
+                     :small / :large; only the label color answers the pointer. -->
+                <Style Selector="^:text">
+                    <Setter Property="MinHeight" Value="0" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="Foreground" Value="{DynamicResource EditorTextSecondary}" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                    <Style Selector="^:pointerover">
+                        <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                    </Style>
+                    <Style Selector="^:pressed">
+                        <Setter Property="Opacity" Value="0.84" />
+                    </Style>
+                    <Style Selector="^:disabled">
+                        <Setter Property="Foreground" Value="{DynamicResource EditorTextMuted}" />
+                    </Style>
+                </Style>
+
+                <Style Selector="^:danger">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorDanger}" />
+                    <Setter Property="Background" Value="{DynamicResource EditorSurface}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorder}" />
+                    <Style Selector="^:pointerover">
+                        <Setter Property="BorderBrush" Value="{DynamicResource EditorDanger}" />
+                        <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                    </Style>
+                    <Style Selector="^:disabled">
+                        <Setter Property="Foreground" Value="{DynamicResource DangerDisabledForeground}" />
+                        <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource EditorBorder}" />
+                    </Style>
+                </Style>
+
+                <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+
+                <!-- Motion: colors on the fast tween, presses on the snappy spring. -->
+                <Setter Property="RenderTransform" Value="scale(1)" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <motion:MotionBrushTransition Property="Background" />
+                        <motion:MotionBrushTransition Property="Foreground" />
+                        <motion:MotionBrushTransition Property="BorderBrush" />
+                        <motion:MotionDoubleTransition Property="Opacity" />
+                        <motion:SpringTransformOperationsTransition Property="RenderTransform" Spring="Snappy" />
+                    </Transitions>
+                </Setter>
+                <Style Selector="^ /template/ Border#PART_Frame">
+                    <Setter Property="Transitions">
+                        <Transitions>
+                            <motion:MotionBoxShadowsTransition Property="BoxShadow" />
+                        </Transitions>
+                    </Setter>
+                </Style>
+                <Style Selector="^:press-scale:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.97)" />
+                </Style>
+                <Style Selector="^:press-scale:pressed:narrow">
+                    <Setter Property="RenderTransform" Value="scale(0.96)" />
+                </Style>
+                <Style Selector="^:press-scale:pressed:wide">
+                    <Setter Property="RenderTransform" Value="scale(0.985)" />
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

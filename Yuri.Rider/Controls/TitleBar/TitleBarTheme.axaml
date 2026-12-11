@@ -1,0 +1,228 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Yuri.Rider.Controls"
+        xmlns:text="using:Yuri.Rider.Localization">
+    <!--
+        Ported from TKCode.Arc (src/TKCode.Arc/Content/ArcWindow/Themes: TitleBarTheme.axaml and
+        WindowCaptionButtonsTheme.axaml), MIT license. The look is Arc's: a 40 px bar with a hairline under it, ghost
+        square caption buttons of 30 px (radius 10) that fill under the pointer, and a close button that turns danger. The
+        colors are the frame's ("Chrome" brushes in App.axaml) instead of Arc's tokens, the danger is the editor palette's,
+        and there is no Rectangle shape and no always-on-top or full-screen button.
+        A keyed ControlTheme is found at runtime only from Resources: the themes are in Styles.Resources.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <!--
+                One caption button: a square without a border that fills under the pointer. Its own type, so this theme owns
+                its look without touching other buttons. The glyph takes the button's Foreground, which the styles below change.
+            -->
+            <ControlTheme x:Key="{x:Type controls:WindowCaptionButton}" TargetType="controls:WindowCaptionButton">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource ChromeSecondaryForeground}" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Background" Duration="0:0:0.12" />
+                        <BrushTransition Property="Foreground" Duration="0:0:0.12" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:WindowCaptionButton">
+                        <Border Name="PART_Frame"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource ChromeForeground}" />
+                    <Setter Property="Background" Value="{DynamicResource ChromeHover}" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="Foreground" Value="{DynamicResource ChromeForeground}" />
+                    <Setter Property="Background" Value="{DynamicResource ChromePressed}" />
+                </Style>
+                <!-- Close is the one destructive caption button: danger fill and glyph under the pointer. -->
+                <Style Selector="^.close:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorDanger}" />
+                    <Setter Property="Background" Value="{DynamicResource EditorDangerSubtle}" />
+                </Style>
+                <Style Selector="^.close:pressed">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorDanger}" />
+                    <Setter Property="Background" Value="{DynamicResource EditorDangerSubtle}" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource ChromeTextMuted}" />
+                </Style>
+            </ControlTheme>
+
+            <!--
+                Minimize, maximize / restore and close in a row. The sizes are the control's (WindowCaptionButtons); the
+                maximize glyph and its size follow the window state in code, and so do whether minimize and maximize show.
+            -->
+            <ControlTheme x:Key="{x:Type controls:WindowCaptionButtons}" TargetType="controls:WindowCaptionButtons">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:WindowCaptionButtons">
+                        <StackPanel Name="PART_Panel"
+                                    Orientation="Horizontal"
+                                    Spacing="4">
+                            <controls:WindowCaptionButton Name="PART_MinimizeButton"
+                                                          Width="30"
+                                                          Height="30"
+                                                          AutomationProperties.Name="{x:Static text:AppText.MinimizeWindow}">
+                                <controls:Glyph Data="{x:Static controls:Icons.Minus}" Size="16" />
+                            </controls:WindowCaptionButton>
+                            <controls:WindowCaptionButton Name="PART_MaximizeButton"
+                                                          Width="30"
+                                                          Height="30">
+                                <controls:Glyph Name="PART_MaximizeGlyph" />
+                            </controls:WindowCaptionButton>
+                            <controls:WindowCaptionButton Name="PART_CloseButton"
+                                                          Classes="close"
+                                                          Width="30"
+                                                          Height="30"
+                                                          IsVisible="{TemplateBinding ShowCloseButton}"
+                                                          AutomationProperties.Name="{x:Static text:AppText.Close}">
+                                <controls:Glyph Data="{x:Static controls:Icons.X}" Size="16" />
+                            </controls:WindowCaptionButton>
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter>
+
+                <!-- Maximize, or restore while maximized: tooltip and name follow the state (the glyph follows in code). -->
+                <Style Selector="^ /template/ controls|WindowCaptionButton#PART_MaximizeButton">
+                    <Setter Property="AutomationProperties.Name" Value="{x:Static text:AppText.MaximizeWindow}" />
+                </Style>
+                <Style Selector="^:maximized /template/ controls|WindowCaptionButton#PART_MaximizeButton">
+                    <Setter Property="AutomationProperties.Name" Value="{x:Static text:AppText.RestoreWindow}" />
+                </Style>
+
+                <!--
+                    The tooltips. :system-caption-tips is set in code while the buttons carry the caption roles on Windows,
+                    where the system shows its own (localized) tooltip over them; the app's stays off then, so only one shows.
+                -->
+                <Style Selector="^:not(:system-caption-tips) /template/ controls|WindowCaptionButton#PART_MinimizeButton">
+                    <Setter Property="ToolTip.Tip" Value="{x:Static text:AppText.MinimizeWindow}" />
+                </Style>
+                <Style Selector="^:not(:system-caption-tips) /template/ controls|WindowCaptionButton#PART_MaximizeButton">
+                    <Setter Property="ToolTip.Tip" Value="{x:Static text:AppText.MaximizeWindow}" />
+                </Style>
+                <Style Selector="^:not(:system-caption-tips):maximized /template/ controls|WindowCaptionButton#PART_MaximizeButton">
+                    <Setter Property="ToolTip.Tip" Value="{x:Static text:AppText.RestoreWindow}" />
+                </Style>
+                <Style Selector="^:not(:system-caption-tips) /template/ controls|WindowCaptionButton#PART_CloseButton">
+                    <Setter Property="ToolTip.Tip" Value="{x:Static text:AppText.Close}" />
+                </Style>
+            </ControlTheme>
+
+            <!--
+                The title bar: left (room for the macOS traffic lights, the left content, the icon and the title), center
+                content and right (right content, a hairline, minimize / maximize / close), laid out by TitleBarPanel. The
+                left content comes before the title: the app's menu is the first thing in the bar.
+            -->
+            <ControlTheme x:Key="{x:Type controls:TitleBar}" TargetType="controls:TitleBar">
+                <Setter Property="Height" Value="40" />
+                <Setter Property="Padding" Value="12,0,6,0" />
+                <Setter Property="Background" Value="{DynamicResource ChromeBackground}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ChromeBorder}" />
+                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                <Setter Property="Foreground" Value="{DynamicResource ChromeForeground}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:TitleBar">
+                        <Border Name="PART_Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <controls:TitleBarPanel Name="PART_Panel" Spacing="12">
+                                <controls:ShrinkRow Name="PART_Leading"
+                                                     Spacing="8"
+                                                     VerticalAlignment="Center">
+                                    <!-- The macOS traffic lights; shown in System mode outside full screen (which hides them). -->
+                                    <Border Name="PART_SystemInset"
+                                            Width="60"
+                                            IsVisible="False" />
+                                    <ContentPresenter Name="PART_LeftPresenter"
+                                                      Content="{TemplateBinding LeftContent}"
+                                                      IsVisible="{TemplateBinding LeftContent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                      VerticalAlignment="Center" />
+                                    <ContentPresenter Name="PART_IconPresenter"
+                                                      Content="{TemplateBinding Icon}"
+                                                      IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                      MaxWidth="18"
+                                                      MaxHeight="18"
+                                                      VerticalAlignment="Center" />
+                                    <!-- Not hit-testable: a press on the title is a press on the bar. -->
+                                    <TextBlock Name="PART_Title"
+                                               Text="{TemplateBinding Title}"
+                                               IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                               IsHitTestVisible="False"
+                                               FontWeight="Medium"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center"
+                                               controls:ShrinkRow.IsShrinkable="True" />
+                                </controls:ShrinkRow>
+                                <ContentPresenter Name="PART_CenterPresenter"
+                                                  Content="{TemplateBinding CenterContent}"
+                                                  IsVisible="{TemplateBinding CenterContent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                  VerticalAlignment="Center" />
+                                <StackPanel Name="PART_Trailing"
+                                            Orientation="Horizontal"
+                                            Spacing="4"
+                                            VerticalAlignment="Center">
+                                    <ContentPresenter Name="PART_RightPresenter"
+                                                      Content="{TemplateBinding RightContent}"
+                                                      IsVisible="{TemplateBinding RightContent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                      VerticalAlignment="Center" />
+                                    <Border Name="PART_CaptionDivider"
+                                            Width="1"
+                                            Height="16"
+                                            Margin="4,0"
+                                            VerticalAlignment="Center"
+                                            IsVisible="False" />
+                                    <!-- Shown in Drawn mode; the bar drives its window through the buttons only then. -->
+                                    <StackPanel Name="PART_CaptionButtons"
+                                                Orientation="Horizontal"
+                                                VerticalAlignment="Center"
+                                                IsVisible="False">
+                                        <controls:WindowCaptionButtons Name="PART_WindowCaptionButtons"
+                                                                      ShowMinimizeButton="{TemplateBinding ShowMinimizeButton}"
+                                                                      ShowMaximizeButton="{TemplateBinding ShowMaximizeButton}"
+                                                                      ShowCloseButton="{TemplateBinding ShowCloseButton}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </controls:TitleBarPanel>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^ /template/ Border#PART_CaptionDivider">
+                    <Setter Property="Background" Value="{DynamicResource ChromeBorder}" />
+                </Style>
+                <Style Selector="^:drawn-buttons /template/ StackPanel#PART_CaptionButtons">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:drawn-buttons:has-right /template/ Border#PART_CaptionDivider">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:system-buttons:not(:fullscreen) /template/ Border#PART_SystemInset">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+
+                <!-- The title dims while another window is active. -->
+                <Style Selector="^:inactive /template/ TextBlock#PART_Title">
+                    <Setter Property="Foreground" Value="{DynamicResource ChromeTextMuted}" />
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

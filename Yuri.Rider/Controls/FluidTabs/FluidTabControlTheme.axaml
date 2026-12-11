@@ -1,0 +1,150 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Yuri.Rider.Controls">
+    <!--
+        Ported from TKCode.Arc (src/TKCode.Arc/Navigation/FluidTabControl/Themes: FluidTabControlTheme.axaml and
+        FluidTabItemTheme.axaml), MIT license. Only the tab list on the left of the sections is here. The look is Arc's:
+        a list 200 wide with 8 of padding and a subtle hairline on the side of the sections; tabs at least 36 tall, round
+        (radius 12), in the muted text color, filled with the muted surface under the pointer; behind the selected tab a
+        highlight that glides between the tabs (Controls/GlidingIndicator.cs), and on its left edge a 3 px accent bar,
+        9 from its ends. The colors are the editor palette's ("Editor" brushes) instead of Arc's tokens, and the type is
+        13 px as everywhere in the app (Arc's small size is 14).
+        A keyed ControlTheme is found at runtime only from Resources: the themes are in Styles.Resources.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <!-- The tab: its icon (10 before the label) and its label. The section it shows is the control's. -->
+            <ControlTheme x:Key="{x:Type controls:FluidTabItem}" TargetType="controls:FluidTabItem">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="MinHeight" Value="36" />
+                <Setter Property="Padding" Value="14,8" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource EditorTextSecondary}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="ClipToBounds" Value="False" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Foreground" Duration="0:0:0.12" />
+                        <BrushTransition Property="Background" Duration="0:0:0.12" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:FluidTabItem">
+                        <Panel>
+                            <Border Name="PART_Frame"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="12"
+                                    Padding="{TemplateBinding Padding}">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <ContentPresenter Name="PART_IconPresenter"
+                                                      VerticalAlignment="Center"
+                                                      IsVisible="False"
+                                                      Content="{TemplateBinding Icon}"
+                                                      ContentTemplate="{TemplateBinding IconTemplate}" />
+                                    <ContentPresenter Name="PART_HeaderPresenter"
+                                                      Grid.Column="1"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                      Content="{TemplateBinding Header}"
+                                                      ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                                </Grid>
+                            </Border>
+                            <!-- A 2 px ring 2 outside the tab, from the keyboard only. -->
+                            <Border Name="PART_FocusRing"
+                                    Margin="-2"
+                                    BorderThickness="2"
+                                    BorderBrush="{DynamicResource EditorAccent}"
+                                    CornerRadius="14"
+                                    IsHitTestVisible="False"
+                                    IsVisible="False" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:has-icon /template/ ContentPresenter#PART_IconPresenter">
+                    <Setter Property="IsVisible" Value="True" />
+                    <Setter Property="Margin" Value="0,0,10,0" />
+                </Style>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                    <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                </Style>
+                <!-- The selected tab keeps the text's color over hover: the highlight and the bar say which it is. -->
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.5" />
+                    <Setter Property="Cursor" Value="No" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </ControlTheme>
+
+            <!--
+                The control: the list (200 wide, 8 of padding, 2 between the tabs, a hairline on its right) and, beside
+                it, the one scroll area with every section, 24 around them and 40 between two. The highlight's fill is the
+                palette's subtle accent, the bar's the accent.
+            -->
+            <ControlTheme x:Key="{x:Type controls:FluidTabControl}" TargetType="controls:FluidTabControl">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="TabListWidth" Value="200" />
+                <Setter Property="SectionSpacing" Value="40" />
+                <Setter Property="ContentPadding" Value="24" />
+                <Setter Property="AnimationDuration" Value="0:0:0.48" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Vertical" Spacing="2" />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                <Setter Property="SelectedItemBackground" Value="{DynamicResource EditorAccentSubtle}" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:FluidTabControl">
+                        <DockPanel Background="{TemplateBinding Background}">
+                            <Border Name="PART_TabList"
+                                    DockPanel.Dock="Left"
+                                    Width="{TemplateBinding TabListWidth}"
+                                    BorderBrush="{DynamicResource EditorBorderSubtle}"
+                                    BorderThickness="0,0,1,0">
+                                <ScrollViewer Name="PART_TabListViewport"
+                                              HorizontalScrollBarVisibility="Disabled"
+                                              VerticalScrollBarVisibility="Auto"
+                                              BringIntoViewOnFocusChange="False">
+                                    <controls:TabListPanel Name="PART_TabListPanel"
+                                                           Margin="8">
+                                        <controls:GlidingIndicator Name="PART_SelectionHighlight"
+                                                                   Fill="{TemplateBinding SelectedItemBackground}"
+                                                                   CornerRadius="12"
+                                                                   Spring="Morph" />
+                                        <ItemsPresenter Name="PART_ItemsPresenter"
+                                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                        <controls:GlidingIndicator Name="PART_SelectionIndicator"
+                                                                   Fill="{DynamicResource EditorAccent}"
+                                                                   CornerRadius="1.5"
+                                                                   IsHitTestVisible="False"
+                                                                   Spring="Morph" />
+                                    </controls:TabListPanel>
+                                </ScrollViewer>
+                            </Border>
+                            <ScrollViewer Name="PART_ContentViewport"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <StackPanel Name="PART_SectionsPanel"
+                                            Orientation="Vertical"
+                                            Margin="{TemplateBinding ContentPadding}"
+                                            Spacing="{TemplateBinding SectionSpacing}" />
+                            </ScrollViewer>
+                        </DockPanel>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

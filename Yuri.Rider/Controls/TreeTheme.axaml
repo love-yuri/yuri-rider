@@ -1,54 +1,67 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
-                    xmlns:controls="using:Yuri.Rider.Controls"
-                    x:Class="Yuri.Rider.Controls.TreeTheme">
-    <!-- Vendored from TKCode.Arc 1.3.2 (MIT), Tables/TreeView/Themes/TreeViewTheme.axaml, retargeted at the
-         vendored TreeView of this namespace. The tokens still come from Arc (TreeViewTokenResource,
-         ArcDesignTokenResource), so the tree follows the theme, the accents and dark mode. -->
-    <ControlTheme x:Key="{x:Type controls:TreeView}" TargetType="controls:TreeView">
-        <!-- Arc draws its own focus ring; suppress the window's default focus adorner. -->
-        <Setter Property="FocusAdorner" Value="{x:Null}" />
-        <Setter Property="arc:ArcMotion.Tracks" Value="True" />
-        <Setter Property="Template">
-            <ControlTemplate TargetType="controls:TreeView">
-                <Border Name="PART_Frame"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="{TemplateBinding CornerRadius}"
-                        Padding="{TemplateBinding Padding}"
-                        ClipToBounds="True">
-                    <ScrollViewer Name="PART_Scroll"
-                                  HorizontalScrollBarVisibility="Disabled"
-                                  VerticalScrollBarVisibility="Auto">
-                        <controls:TreeViewRowsPanel Name="PART_Rows" />
-                    </ScrollViewer>
-                </Border>
-            </ControlTemplate>
-        </Setter>
-
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="Padding" Value="{arc:TreeViewTokenResource TreePadding}" />
-        <Setter Property="CornerRadius" Value="{arc:TreeViewTokenResource TreeCornerRadius}" />
-        <Setter Property="BorderThickness" Value="{arc:ArcDesignTokenResource EdgeThickness}" />
-        <Setter Property="Background" Value="{arc:ArcDesignTokenResource Surface}" />
-        <Setter Property="BorderBrush" Value="{arc:ArcDesignTokenResource Border}" />
-        <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource Foreground}" />
-        <Setter Property="FontFamily" Value="{arc:ArcDesignTokenResource BodyFontFamily}" />
-        <Setter Property="FontSize" Value="{arc:ArcDesignTokenResource TypeSM}" />
-        <Setter Property="RowForeground" Value="{arc:ArcDesignTokenResource TextSecondary}" />
-        <Setter Property="RowActiveForeground" Value="{arc:ArcDesignTokenResource Foreground}" />
-        <Setter Property="RowHoverFill" Value="{arc:ArcDesignTokenResource SurfaceMuted}" />
-        <Setter Property="SelectionFill" Value="{arc:ArcDesignTokenResource SurfaceMuted}" />
-        <Setter Property="MutedForeground" Value="{arc:ArcDesignTokenResource TextMuted}" />
-        <Setter Property="GuideBrush" Value="{arc:ArcDesignTokenResource Border}" />
-        <Setter Property="FocusRingBrush" Value="{arc:ArcDesignTokenResource FocusRing}" />
-        <Setter Property="TypeScriptBrush" Value="{arc:TreeViewTokenResource TypeScriptTint}" />
-        <Setter Property="StylesheetBrush" Value="{arc:TreeViewTokenResource StylesheetTint}" />
-        <Setter Property="MarkdownBrush" Value="{arc:TreeViewTokenResource MarkdownTint}" />
-        <Setter Property="JsonBrush" Value="{arc:TreeViewTokenResource JsonTint}" />
-        <Setter Property="RowSlotHeight" Value="{arc:TreeViewTokenResource RowSlotHeight}" />
-        <Setter Property="IndentWidth" Value="{arc:TreeViewTokenResource IndentWidth}" />
-    </ControlTheme>
-</ResourceDictionary>
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Yuri.Rider.Controls">
+    <!--
+        The theme of the file tree (Controls/TreeView.cs), which draws its rows itself: the brushes and the metrics it
+        reads are set here. The colors come from the editor's palette (Editor/Controls/Themes/EditorTheme.axaml), which
+        the application includes once, so the tree follows the theme variant with the rest of the window.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- The tints of file icons by file type. -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="TreeTypeScriptBrush" Color="#2A5E98" />
+                    <SolidColorBrush x:Key="TreeStylesheetBrush" Color="#644E93" />
+                    <SolidColorBrush x:Key="TreeMarkdownBrush" Color="#2E6550" />
+                    <SolidColorBrush x:Key="TreeJsonBrush" Color="#96682F" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="TreeTypeScriptBrush" Color="#5F93D1" />
+                    <SolidColorBrush x:Key="TreeStylesheetBrush" Color="#A58FDA" />
+                    <SolidColorBrush x:Key="TreeMarkdownBrush" Color="#6CA48C" />
+                    <SolidColorBrush x:Key="TreeJsonBrush" Color="#CF9E65" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+        <!-- The control theme, by its type key: a control of its type finds it wherever it is in a tree that has
+             this style included. -->
+        <ControlTheme x:Key="{x:Type controls:TreeView}" TargetType="controls:TreeView">
+            <!-- The tree draws its own focus ring; suppress the default focus adorner. -->
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="FontFamily" Value="Inter, $Default" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="RowForeground" Value="{DynamicResource EditorTextSecondary}" />
+            <Setter Property="RowActiveForeground" Value="{DynamicResource EditorForeground}" />
+            <Setter Property="RowHoverFill" Value="{DynamicResource EditorSurfaceMuted}" />
+            <Setter Property="SelectionFill" Value="{DynamicResource EditorSurfaceMuted}" />
+            <Setter Property="MutedForeground" Value="{DynamicResource EditorTextMuted}" />
+            <Setter Property="GuideBrush" Value="{DynamicResource EditorBorder}" />
+            <Setter Property="FocusRingBrush" Value="{DynamicResource EditorAccent}" />
+            <Setter Property="TypeScriptBrush" Value="{DynamicResource TreeTypeScriptBrush}" />
+            <Setter Property="StylesheetBrush" Value="{DynamicResource TreeStylesheetBrush}" />
+            <Setter Property="MarkdownBrush" Value="{DynamicResource TreeMarkdownBrush}" />
+            <Setter Property="JsonBrush" Value="{DynamicResource TreeJsonBrush}" />
+            <Setter Property="RowSlotHeight" Value="28" />
+            <Setter Property="IndentWidth" Value="18" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="controls:TreeView">
+                    <Border Name="PART_Frame"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            ClipToBounds="True">
+                        <ScrollViewer Name="PART_Scroll"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Auto">
+                            <controls:TreeViewRowsPanel Name="PART_Rows" />
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+</Styles>

@@ -1,0 +1,240 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Yuri.Rider.Controls"
+        xmlns:motion="using:Yuri.Rider.Motion">
+    <!--
+        The templates are ported from TKCode.Arc (src/TKCode.Arc/Menus/_Shared/Themes: MenuSurfaceTheme.axaml,
+        MenuEntryTheme.axaml and MenuEntrySeparatorTheme.axaml), MIT license. Only the dropdown family is here, so there
+        are no :context, :account and :sheet styles and no drag handle.
+        The look is the app's own, after Apple's menus and focused list rows (the Human Interface Guidelines: Menus, Focus
+        and selection, Accessibility): a panel with a 1 px border, the panel radius (10) and 4 px of inset, at least 160 px
+        wide and at most 384 px tall (longer menus scroll). The rows are 28 px tall (the default size of a control on
+        macOS) with a 6 px radius, concentric with the panel's (10 less the 4 px of inset), 13 px text (the macOS default)
+        in 10 px from the row's edge, their icon in a 16 px slot followed by 8 px, and the shortcut hint in the secondary
+        text color. The row under the pointer or at the keyboard position is filled with the text's color and its label
+        takes the background's, as a focused row of a list does; it jumps from row to row, and the labels change color
+        with it, so no label is ever dark on the dark fill while a tween runs. A separator is a hairline with 4 px of air
+        above and below. The colors are the editor palette's ("Editor" brushes) and MenuDangerHighlight of App.axaml.
+        A keyed ControlTheme is found at runtime only from Resources: the themes are in Styles.Resources.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <!--
+                The menu panel. The highlight and the rows share PART_ItemsHost, so their coordinates are the same. The
+                frame's height is kept to the room the window has by MenuSurface.ClampToWindow. The highlight follows the
+                Reduced motion level: it lands where the pointer is, without the glide the other levels animate.
+            -->
+            <ControlTheme x:Key="{x:Type controls:MenuSurface}" TargetType="controls:MenuSurface">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:MenuSurface">
+                        <Border Name="PART_Frame"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer Name="PART_ScrollViewer"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <Panel Name="PART_ItemsHost">
+                                    <controls:GlidingIndicator Name="PART_Highlight"
+                                                               Spring="Snappy"
+                                                               motion:MotionPolicy.Level="Reduced" />
+                                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                </Panel>
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <Setter Property="Background" Value="{DynamicResource EditorSurfaceRaised}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource EditorBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="4" />
+                <Setter Property="MinWidth" Value="160" />
+                <Setter Property="MaxHeight" Value="384" />
+                <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="Normal" />
+
+                <!-- The highlight: the text's color, under a row whose text takes the background's. -->
+                <Style Selector="^ /template/ controls|GlidingIndicator#PART_Highlight">
+                    <Setter Property="Fill" Value="{DynamicResource EditorForeground}" />
+                    <Setter Property="CornerRadius" Value="6" />
+                    <Setter Property="Transitions">
+                        <Transitions>
+                            <motion:MotionBrushTransition Property="Fill" />
+                        </Transitions>
+                    </Setter>
+                </Style>
+                <!-- The highlight of a destructive row: the danger color mixed into the surface (the row keeps its danger
+                     color, which reads on that). -->
+                <Style Selector="^:danger-highlight /template/ controls|GlidingIndicator#PART_Highlight">
+                    <Setter Property="Fill" Value="{DynamicResource MenuDangerHighlight}" />
+                </Style>
+            </ControlTheme>
+
+            <!--
+                One row. It never draws its own hover or focus fill (the surface's highlight comes to it); the border above
+                the content is the separator of HasSeparatorBefore.
+            -->
+            <ControlTheme x:Key="{x:Type controls:MenuEntry}" TargetType="controls:MenuEntry">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:MenuEntry">
+                        <DockPanel>
+                            <Border Name="PART_Separator"
+                                    DockPanel.Dock="Top"
+                                    IsVisible="{TemplateBinding HasSeparatorBefore}"
+                                    IsHitTestVisible="False" />
+                            <Border Name="PART_Row"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Padding="{TemplateBinding Padding}">
+                                <Grid Name="PART_Content" ColumnDefinitions="Auto,*,Auto">
+                                    <Panel Name="PART_IconSlot"
+                                           VerticalAlignment="Center"
+                                           IsVisible="{TemplateBinding HasIconSlot}">
+                                        <controls:Glyph Name="PART_Icon"
+                                                        Data="{TemplateBinding IconGeometry}"
+                                                        Size="16"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center" />
+                                        <ContentPresenter Name="PART_IconContent"
+                                                          Content="{TemplateBinding IconContent}"
+                                                          HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center" />
+                                        <Ellipse Name="PART_RadioDot"
+                                                 Width="6"
+                                                 Height="6"
+                                                 Fill="{TemplateBinding Foreground}"
+                                                 IsVisible="{TemplateBinding ShowsRadioDot}"
+                                                 HorizontalAlignment="Center"
+                                                 VerticalAlignment="Center" />
+                                    </Panel>
+                                    <ContentPresenter Name="PART_Header"
+                                                      Grid.Column="1"
+                                                      Content="{TemplateBinding Header}"
+                                                      ContentTemplate="{TemplateBinding EffectiveHeaderTemplate}"
+                                                      VerticalAlignment="Center" />
+                                    <TextBlock Name="PART_Gesture"
+                                               Grid.Column="2"
+                                               Text="{TemplateBinding GestureText}"
+                                               IsVisible="{TemplateBinding GestureText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                               Margin="16,0,0,0"
+                                               Foreground="{DynamicResource EditorTextSecondary}"
+                                               FontSize="13"
+                                               VerticalAlignment="Center" />
+                                    <controls:Glyph Name="PART_TrailingCheck"
+                                                    Grid.Column="2"
+                                                    Data="{x:Static controls:Icons.Check}"
+                                                    Size="16"
+                                                    IsVisible="{TemplateBinding ShowsTrailingCheck}"
+                                                    Margin="16,0,0,0"
+                                                    VerticalAlignment="Center" />
+                                    <controls:Glyph Name="PART_SubmenuChevron"
+                                                    Grid.Column="2"
+                                                    Data="{x:Static controls:Icons.ChevronRight}"
+                                                    Size="14"
+                                                    StrokeThickness="1.8"
+                                                    IsVisible="{TemplateBinding HasSubmenu}"
+                                                    Margin="16,0,0,0"
+                                                    VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </DockPanel>
+                    </ControlTemplate>
+                </Setter>
+
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+                <Setter Property="Padding" Value="10,0" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="Cursor" Value="Hand" />
+
+                <!-- Part geometry lives in setters (not in the template) so a style can override it. -->
+                <Style Selector="^ /template/ Border#PART_Row">
+                    <Setter Property="MinHeight" Value="28" />
+                </Style>
+                <Style Selector="^ /template/ Panel#PART_IconSlot">
+                    <Setter Property="Width" Value="16" />
+                    <Setter Property="Margin" Value="0,0,8,0" />
+                </Style>
+                <Style Selector="^ /template/ controls|Glyph#PART_Icon">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorTextSecondary}" />
+                </Style>
+                <Style Selector="^ /template/ controls|Glyph#PART_SubmenuChevron">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorTextMuted}" />
+                </Style>
+                <Style Selector="^ /template/ Border#PART_Separator">
+                    <Setter Property="Height" Value="1" />
+                    <Setter Property="Margin" Value="6,4" />
+                    <Setter Property="Background" Value="{DynamicResource EditorBorder}" />
+                </Style>
+
+                <!-- The chevron of a submenu row brightens like its icon while the row is highlighted or its submenu is open. -->
+                <Style Selector="^:submenu-open /template/ controls|Glyph#PART_SubmenuChevron">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorTextSecondary}" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Cursor" Value="Arrow" />
+                    <Style Selector="^ /template/ Grid#PART_Content">
+                        <Setter Property="Opacity" Value="0.45" />
+                    </Style>
+                </Style>
+                <Style Selector="^:destructive">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorDanger}" />
+                    <Style Selector="^ /template/ controls|Glyph#PART_Icon">
+                        <Setter Property="Foreground" Value="{DynamicResource EditorDanger}" />
+                    </Style>
+                </Style>
+
+                <!--
+                    The highlighted row: the label, its icon, the shortcut hint and the chevron take the background's color
+                    over the highlight. Nothing here is animated: the highlight jumps between rows, and a label that
+                    faded would be dark on the dark fill for the length of the fade.
+                -->
+                <Style Selector="^:highlighted">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorBackground}" />
+                    <Style Selector="^ /template/ controls|Glyph#PART_Icon">
+                        <Setter Property="Foreground" Value="{DynamicResource EditorBackground}" />
+                    </Style>
+                    <Style Selector="^ /template/ TextBlock#PART_Gesture">
+                        <Setter Property="Foreground" Value="{DynamicResource EditorBackground}" />
+                    </Style>
+                    <Style Selector="^ /template/ controls|Glyph#PART_SubmenuChevron">
+                        <Setter Property="Foreground" Value="{DynamicResource EditorBackground}" />
+                    </Style>
+                </Style>
+                <!-- A destructive row keeps the danger color on its danger-tinted highlight. -->
+                <Style Selector="^:destructive:highlighted">
+                    <Setter Property="Foreground" Value="{DynamicResource EditorDanger}" />
+                    <Style Selector="^ /template/ controls|Glyph#PART_Icon">
+                        <Setter Property="Foreground" Value="{DynamicResource EditorDanger}" />
+                    </Style>
+                    <Style Selector="^ /template/ TextBlock#PART_Gesture">
+                        <Setter Property="Foreground" Value="{DynamicResource EditorDanger}" />
+                    </Style>
+                    <Style Selector="^ /template/ controls|Glyph#PART_SubmenuChevron">
+                        <Setter Property="Foreground" Value="{DynamicResource EditorDanger}" />
+                    </Style>
+                </Style>
+            </ControlTheme>
+
+            <!-- A hairline between groups of rows, with 4 px of air above and below it. -->
+            <ControlTheme x:Key="{x:Type controls:MenuEntrySeparator}" TargetType="controls:MenuEntrySeparator">
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:MenuEntrySeparator">
+                        <Border Name="PART_Line" Background="{TemplateBinding Background}" />
+                    </ControlTemplate>
+                </Setter>
+                <Setter Property="Height" Value="1" />
+                <Setter Property="Margin" Value="6,4" />
+                <Setter Property="Background" Value="{DynamicResource EditorBorder}" />
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

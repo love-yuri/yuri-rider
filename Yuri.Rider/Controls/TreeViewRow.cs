@@ -1,8 +1,7 @@
 // Vendored from TKCode.Arc 1.3.2 (https://github.com/AIDotNet/TKCode.Arc, MIT), Tables/TreeView/TreeViewRow.cs.
 // Unchanged from upstream; the faster open / close motion lives in TablesTreeRowsPanel.cs.
 using System.Globalization;
-using TKCode.Arc;
-using TKCode.Arc.Motion;
+using Yuri.Rider.Motion;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -94,10 +93,10 @@ internal sealed class TreeViewRowsPanel : TablesTreeRowsPanel
             Stagger = true,
             EnterOffset = -6,
             ExitOffset = -4,
-            EnterFade = ArcMotionPresets.Fast,
-            EnterFadeEasing = ArcEasings.Enter,
-            ExitFade = ArcMotionPresets.Instant,
-            RevealDuration = ArcMotionPresets.Standard
+            EnterFade = MotionPresets.Fast,
+            EnterFadeEasing = MotionEasings.Enter,
+            ExitFade = MotionPresets.Instant,
+            RevealDuration = MotionPresets.Standard
         };
     }
 
@@ -182,15 +181,15 @@ internal sealed class TreeViewRow : TablesTreeRow
         IsTabStop = owner?.IsTabStopKey(node.Item) == true && !IsGhost;
         Cursor = node.IsDisabled && !node.HasChildren ? null : _hand;
         UpdateContent(owner, node);
-        var full = IsLoaded && ArcMotion.GetEffectiveLevel(this) == ArcMotionLevel.Full;
+        var full = IsLoaded && MotionPolicy.GetEffectiveLevel(this) == MotionLevel.Full;
         var angle = node.IsExpanded ? 90.0 : 0.0;
         if (sameKey && node.IsExpanded != _wasExpanded && full)
         {
             _rotation ??= CreateValue(_wasExpanded ? 90 : 0);
-            _ = _rotation.AnimateTo(angle, MotionSpec.Spring(ArcSpring.Snappy));
+            _ = _rotation.AnimateTo(angle, MotionSpec.Spring(MotionSpring.Snappy));
             _swap ??= CreateValue(1);
             _swap.Jump(0);
-            _ = _swap.AnimateTo(1, MotionSpec.Tween(TimeSpan.FromMilliseconds(300), ArcEasings.Enter));
+            _ = _swap.AnimateTo(1, MotionSpec.Tween(TimeSpan.FromMilliseconds(300), MotionEasings.Enter));
         }
         else if (!sameKey || node.IsExpanded != _wasExpanded)
         {
@@ -215,7 +214,7 @@ internal sealed class TreeViewRow : TablesTreeRow
         }
         else if (_emphasis is not null && Math.Abs(_emphasis.Target - target) > 0.001)
         {
-            _ = _emphasis.AnimateTo(target, MotionSpec.Tween(ArcMotionPresets.Fast, ArcEasings.Standard));
+            _ = _emphasis.AnimateTo(target, MotionSpec.Tween(MotionPresets.Fast, MotionEasings.Standard));
         }
         if (!ReferenceEquals(_layoutText, node.Label))
         {
@@ -329,13 +328,13 @@ internal sealed class TreeViewRow : TablesTreeRow
         _hover ??= CreateValue(0);
         _emphasis ??= CreateEmphasis(IsSelected ? 1 : 0);
         var emphasis = Math.Max(target, IsSelected ? 1 : 0);
-        if (ArcMotion.GetEffectiveLevel(this) != ArcMotionLevel.Full)
+        if (MotionPolicy.GetEffectiveLevel(this) != MotionLevel.Full)
         {
             _hover.Jump(target);
             _emphasis.Jump(emphasis);
             return;
         }
-        var spec = MotionSpec.Tween(ArcMotionPresets.Fast, ArcEasings.Standard);
+        var spec = MotionSpec.Tween(MotionPresets.Fast, MotionEasings.Standard);
         _ = _hover.AnimateTo(target, spec);
         _ = _emphasis.AnimateTo(emphasis, spec);
     }
@@ -510,7 +509,7 @@ internal sealed class TreeViewRow : TablesTreeRow
 
         if (node.HasChildren && p.PenFor(p.Muted, 1.9) is { } chevronPen)
         {
-            DrawGlyph(context, ArcIcons.ChevronRight, chevronPen, new Point(left + 7, centerY), 14, ChevronAngle, 1, 1);
+            DrawGlyph(context, Icons.ChevronRight, chevronPen, new Point(left + 7, centerY), 14, ChevronAngle, 1, 1);
         }
 
         var labelX = LabelX(p, node);
@@ -557,7 +556,7 @@ internal sealed class TreeViewRow : TablesTreeRow
         {
             if (p.PenFor(node.IsDisabled ? p.Muted : ToneOf(p, node.Label), 1.7) is { } filePen)
             {
-                DrawGlyph(context, ArcIcons.File, filePen, center, 16, 0, 1, 1);
+                DrawGlyph(context, Icons.File, filePen, center, 16, 0, 1, 1);
             }
             return;
         }
@@ -567,14 +566,14 @@ internal sealed class TreeViewRow : TablesTreeRow
             return;
         }
         var swap = Math.Clamp(_swap?.Value ?? 1, 0, 1);
-        var current = node.IsExpanded ? ArcIcons.FolderOpen : ArcIcons.Folder;
+        var current = node.IsExpanded ? Icons.FolderOpen : Icons.Folder;
         if (swap >= 0.999)
         {
             DrawGlyph(context, current, folderPen, center, 16, 0, 1, 1);
             return;
         }
         // Pop: the new glyph grows from 0.6 while fading in; the old one shrinks away faster.
-        var outgoing = node.IsExpanded ? ArcIcons.Folder : ArcIcons.FolderOpen;
+        var outgoing = node.IsExpanded ? Icons.Folder : Icons.FolderOpen;
         var exit = Math.Clamp(swap / 0.4, 0, 1);
         DrawGlyph(context, outgoing, folderPen, center, 16, 0, 1 - 0.4 * exit, 1 - exit);
         DrawGlyph(context, current, folderPen, center, 16, 0, 0.6 + 0.4 * swap, Math.Clamp(swap / 0.55, 0, 1));

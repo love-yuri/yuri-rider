@@ -1,0 +1,164 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        The scroll bars of the whole app, in place of Fluent's (Controls/TreeTheme.axaml's file tree, the editor's bars,
+        the menus and the settings pages all take them from here): the scroller of macOS, after Apple's Human Interface
+        Guidelines (Scroll views). There is no track and there are no arrow buttons: only a rounded thumb over the content,
+        which shows as long as there is something to scroll, so that it is apparent where a list continues. The bar is 12
+        px wide; the thumb is a pill of 3 px in it, and of 5 px while the pointer is in the bar or the thumb is dragged
+        (the whole bar takes the pointer, not only the pill). Its ink is black or white at a transparency that keeps it
+        legible on every surface of the palette (ScrollBarThumb* in App.axaml: at least 3:1 at rest, the least a control
+        asks for, and more under the pointer). A click beside the thumb scrolls a page.
+        Avalonia's ScrollBar expands (IsExpanded) as soon as the pointer enters, and thins again half a second after it
+        leaves (ShowDelay and HideDelay below; Fluent waits half a second to expand).
+        This is the app's own: TKCode.Arc has no scroll bar to port. The theme is keyed by the ScrollBar's type and is
+        included after Fluent's, which is how it takes that theme's place.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <!-- The track above and below the thumb: nothing to see; a press there scrolls a page. -->
+            <ControlTheme x:Key="ScrollBarPageButton" TargetType="RepeatButton">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}" />
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!--
+                The thumb. The control itself fills the width of the bar, so the pointer can take it anywhere in that;
+                what shows is the pill inside it (PART_Pill), whose size the scroll bar's theme sets through the thumb's
+                Padding (the pill's margin) and CornerRadius.
+            -->
+            <ControlTheme x:Key="ScrollBarThumb" TargetType="Thumb">
+                <Setter Property="Background" Value="{DynamicResource ScrollBarThumb}" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="Transparent">
+                            <!-- No layout rounding: the pill's 4.5 / 3.5 px margins would round to the same whole pixel. -->
+                            <Border Name="PART_Pill"
+                                    UseLayoutRounding="False"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Margin="{TemplateBinding Padding}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^ /template/ Border#PART_Pill">
+                    <Setter Property="Transitions">
+                        <Transitions>
+                            <ThicknessTransition Property="Margin" Duration="0:0:0.12" />
+                            <CornerRadiusTransition Property="CornerRadius" Duration="0:0:0.12" />
+                            <BrushTransition Property="Background" Duration="0:0:0.12" />
+                        </Transitions>
+                    </Setter>
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_Pill">
+                    <Setter Property="Background" Value="{DynamicResource ScrollBarThumbPointerOver}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_Pill">
+                    <Setter Property="Background" Value="{DynamicResource ScrollBarThumbPressed}" />
+                </Style>
+                <Style Selector="^:disabled /template/ Border#PART_Pill">
+                    <Setter Property="Background" Value="{DynamicResource ScrollBarThumbDisabled}" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+                <!-- The bar's width (its height when it is horizontal). -->
+                <Setter Property="MinWidth" Value="12" />
+                <Setter Property="MinHeight" Value="12" />
+                <!-- The thumb widens the moment the pointer enters the bar, and thins half a second after it leaves. -->
+                <Setter Property="ShowDelay" Value="0" />
+                <Setter Property="HideDelay" Value="0:0:0.5" />
+
+                <Style Selector="^:vertical">
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <!-- Transparent, so the whole bar (not only the track of the thumb) takes the pointer. -->
+                            <Border Background="Transparent">
+                                <Track Margin="0,1"
+                                       Minimum="{TemplateBinding Minimum}"
+                                       Maximum="{TemplateBinding Maximum}"
+                                       Value="{TemplateBinding Value, Mode=TwoWay}"
+                                       DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+                                       ViewportSize="{TemplateBinding ViewportSize}"
+                                       Orientation="{TemplateBinding Orientation}"
+                                       IsDirectionReversed="True">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_PageUpButton"
+                                                      Theme="{StaticResource ScrollBarPageButton}"
+                                                      Focusable="False"
+                                                      AutomationProperties.Name="Page up" />
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_PageDownButton"
+                                                      Theme="{StaticResource ScrollBarPageButton}"
+                                                      Focusable="False"
+                                                      AutomationProperties.Name="Page down" />
+                                    </Track.IncreaseButton>
+                                    <Thumb Name="PART_Thumb"
+                                           Theme="{StaticResource ScrollBarThumb}"
+                                           MinHeight="32"
+                                           AutomationProperties.Name="Position" />
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter>
+                    <!-- The pill: 3 px wide and round-ended at rest, 5 px while the bar is expanded. -->
+                    <Style Selector="^ /template/ Thumb#PART_Thumb">
+                        <Setter Property="Padding" Value="4.5,0" />
+                        <Setter Property="CornerRadius" Value="1.5" />
+                    </Style>
+                    <Style Selector="^[IsExpanded=true] /template/ Thumb#PART_Thumb">
+                        <Setter Property="Padding" Value="3.5,0" />
+                        <Setter Property="CornerRadius" Value="2.5" />
+                    </Style>
+                </Style>
+
+                <Style Selector="^:horizontal">
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Border Background="Transparent">
+                                <Track Margin="1,0"
+                                       Minimum="{TemplateBinding Minimum}"
+                                       Maximum="{TemplateBinding Maximum}"
+                                       Value="{TemplateBinding Value, Mode=TwoWay}"
+                                       DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+                                       ViewportSize="{TemplateBinding ViewportSize}"
+                                       Orientation="{TemplateBinding Orientation}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_PageUpButton"
+                                                      Theme="{StaticResource ScrollBarPageButton}"
+                                                      Focusable="False"
+                                                      AutomationProperties.Name="Page left" />
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_PageDownButton"
+                                                      Theme="{StaticResource ScrollBarPageButton}"
+                                                      Focusable="False"
+                                                      AutomationProperties.Name="Page right" />
+                                    </Track.IncreaseButton>
+                                    <Thumb Name="PART_Thumb"
+                                           Theme="{StaticResource ScrollBarThumb}"
+                                           MinWidth="32"
+                                           AutomationProperties.Name="Position" />
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter>
+                    <Style Selector="^ /template/ Thumb#PART_Thumb">
+                        <Setter Property="Padding" Value="0,4.5" />
+                        <Setter Property="CornerRadius" Value="1.5" />
+                    </Style>
+                    <Style Selector="^[IsExpanded=true] /template/ Thumb#PART_Thumb">
+                        <Setter Property="Padding" Value="0,3.5" />
+                        <Setter Property="CornerRadius" Value="2.5" />
+                    </Style>
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

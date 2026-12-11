@@ -1,0 +1,168 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Yuri.Rider.Controls"
+        xmlns:motion="using:Yuri.Rider.Motion">
+    <!--
+        Ported from TKCode.Arc (src/TKCode.Arc/Selects/Select/Themes/SelectTheme.axaml), MIT license. The look is Arc's: the
+        trigger is 44 px high (36 small, 50 large) with 12 px of inline padding, a 1 px border, the control radius (18) and the
+        surface color; hover, press and open change its border to the strong one and its fill to the muted surface; a 16 px
+        chevron 12 px after the value, in the muted text color, turns 180 degrees while the menu is open; the placeholder is
+        in the muted text color; the text is 14 px; a 2 px focus ring 4 px outside the trigger, from the keyboard only; the
+        field is at least 180 px wide, and a disabled one fades to half. Variant=Ghost has no border or fill at rest, 8 px of
+        inline padding and no minimum width. The colors are the editor palette's ("Editor" brushes) and the focus ring of
+        App.axaml, instead of Arc's tokens. There is no label and no description here (the app draws its own beside the
+        field), the focus ring is in the template (Arc builds it when first needed), there is no state for a raised surface,
+        and the transitions are always declared (Arc switches them with a motion-level pseudo-class). The menu itself is built
+        in code on the first open (Select.cs, SelectMenuParts.cs): a raised panel with a 1 px border, a 20 px radius and 6 px of
+        padding, 4 px under the trigger.
+        A keyed ControlTheme is found at runtime only from Resources: the theme is in Styles.Resources.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ControlTheme x:Key="{x:Type controls:Select}" TargetType="controls:Select">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:Select">
+                        <Panel>
+                            <!-- The trigger anchors the menu, so it never scales: hover, press and open answer in color only. -->
+                            <Border Name="PART_Trigger"
+                                    BorderThickness="1"
+                                    CornerRadius="18"
+                                    Cursor="Hand">
+                                <DockPanel>
+                                    <controls:Glyph Name="PART_Chevron"
+                                                    DockPanel.Dock="Right"
+                                                    Data="{x:Static controls:Icons.ChevronDown}"
+                                                    Size="16"
+                                                    Margin="12,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    RenderTransformOrigin="50%,50%"
+                                                    RenderTransform="rotate(0deg)"
+                                                    Foreground="{DynamicResource EditorTextMuted}" />
+                                    <controls:SelectValueRoll Name="PART_Value"
+                                                              VerticalAlignment="Center"
+                                                              EnterTravel="0.35"
+                                                              ExitTravel="0.3"
+                                                              Foreground="{TemplateBinding Foreground}"
+                                                              PlaceholderForeground="{DynamicResource EditorTextMuted}" />
+                                </DockPanel>
+                            </Border>
+                            <!-- A 2 px ring whose stroke sits 2 to 4 px outside the trigger, from the keyboard only. -->
+                            <Border Name="PART_FocusRing"
+                                    IsHitTestVisible="False"
+                                    IsVisible="False"
+                                    Margin="-4"
+                                    CornerRadius="22"
+                                    BorderThickness="2"
+                                    BorderBrush="{DynamicResource FocusRing}" />
+                            <!-- The menu: 4 px under the trigger, dropped from it with a slight scale; closing is instant. -->
+                            <controls:FloatingPopup Name="PART_Popup"
+                                                    Placement="Bottom"
+                                                    MarginToAnchor="4"
+                                                    EnterOffset="6"
+                                                    EnterScale="0.97"
+                                                    IsExitInstant="True"
+                                                    IsLightDismissEnabled="True"
+                                                    TakesFocusFromNativeControl="False"
+                                                    WindowManagerAddShadowHint="False" />
+                            <!-- The polite live region that announces the highlighted option (Select.cs writes its text). -->
+                            <TextBlock Name="PART_Announcer"
+                                       Width="1"
+                                       Height="1"
+                                       Opacity="0"
+                                       IsHitTestVisible="False"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Top"
+                                       AutomationProperties.LiveSetting="Polite" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+
+                <!-- The focus ring sits outside the trigger. -->
+                <Setter Property="ClipToBounds" Value="False" />
+                <Setter Property="MinWidth" Value="180" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+
+                <!-- The resting fill, border and padding are style setters, not attributes of the template's Border: a value
+                     written on a template part is a local value, which no state or variant style could override. Motion: the
+                     fill and the border crossfade on the fast tween. -->
+                <Style Selector="^ /template/ Border#PART_Trigger">
+                    <Setter Property="Padding" Value="12,0" />
+                    <Setter Property="Background" Value="{DynamicResource EditorSurface}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorder}" />
+                    <Setter Property="MinHeight" Value="44" />
+                    <Setter Property="Transitions">
+                        <Transitions>
+                            <motion:MotionBrushTransition Property="Background" />
+                            <motion:MotionBrushTransition Property="BorderBrush" />
+                        </Transitions>
+                    </Setter>
+                </Style>
+                <!-- Size: the trigger height of the text fields (Small 36, Medium 44, Large 50). -->
+                <Style Selector="^[Size=Small] /template/ Border#PART_Trigger">
+                    <Setter Property="MinHeight" Value="36" />
+                </Style>
+                <Style Selector="^[Size=Large] /template/ Border#PART_Trigger">
+                    <Setter Property="MinHeight" Value="50" />
+                </Style>
+
+                <!-- Hover, press and open answer in color only. -->
+                <Style Selector="^ /template/ Border#PART_Trigger:pointerover">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorderStrong}" />
+                    <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_Trigger, ^:open /template/ Border#PART_Trigger">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorderStrong}" />
+                    <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_Trigger">
+                    <Setter Property="BorderBrush" Value="{DynamicResource EditorBorderStrong}" />
+                </Style>
+                <Style Selector="^:open /template/ controls|Glyph#PART_Chevron">
+                    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+                </Style>
+
+                <!-- Variant=Ghost: no border or fill at rest (the border keeps its thickness, so nothing shifts), a muted fill
+                     on hover, press and open, and no minimum width. The focus ring stays: it is drawn outside the trigger. -->
+                <Style Selector="^:ghost">
+                    <Setter Property="MinWidth" Value="0" />
+                </Style>
+                <Style Selector="^:ghost /template/ Border#PART_Trigger">
+                    <Setter Property="Padding" Value="8,0" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                </Style>
+                <Style Selector="^:ghost /template/ Border#PART_Trigger:pointerover">
+                    <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                </Style>
+                <Style Selector="^:ghost:open /template/ Border#PART_Trigger, ^:ghost:pressed /template/ Border#PART_Trigger">
+                    <Setter Property="Background" Value="{DynamicResource EditorSurfaceMuted}" />
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                </Style>
+                <Style Selector="^:ghost:focus-visible /template/ Border#PART_Trigger">
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                </Style>
+
+                <Style Selector="^:disabled /template/ Border#PART_Trigger">
+                    <Setter Property="Opacity" Value="0.5" />
+                    <Setter Property="Cursor" Value="No" />
+                </Style>
+
+                <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+
+                <!-- Motion: the chevron turns on Arc's CSS spring. -->
+                <Style Selector="^ /template/ controls|Glyph#PART_Chevron">
+                    <Setter Property="Transitions">
+                        <Transitions>
+                            <motion:MotionTransformOperationsTransition Property="RenderTransform" Tween="Spring" />
+                        </Transitions>
+                    </Setter>
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

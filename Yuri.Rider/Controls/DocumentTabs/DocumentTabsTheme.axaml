@@ -1,0 +1,247 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Yuri.Rider.Controls">
+    <!--
+        Ported from TKCode.Arc (src/TKCode.Arc/Navigation/Tabs/Themes: TabsTheme.axaml, TabItemTheme.axaml and
+        TabGlyphButtonTheme.axaml), MIT license. Only the Card variant is here: a full-width muted strip on a baseline, and
+        the selected tab a card with rounded top corners that glides along it (Controls/GlidingIndicator.cs), open at the
+        bottom so it runs into the editor. The look is Arc's; the colors are the frame's ("Chrome" brushes) and the
+        editor palette's ("Editor" brushes) from App.axaml and the editor's theme, instead of Arc's tokens.
+        The strip is 40 px, as tall as the heading of the file tree and the window's title bar: Arc's is 44.
+        A keyed ControlTheme is found at runtime only from Resources: the themes are in Styles.Resources.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <!--
+                A scroll button at an end of the list, over the strip: 33 wide (Arc: 33), round on its outer side, and filled
+                with the strip's own color so it covers the cards under it. Shown by DocumentTabs while the list overflows; an
+                end the list is scrolled to is invisible and lets the pointer through.
+            -->
+            <ControlTheme x:Key="DocumentTabScrollButton" TargetType="Button">
+                <Setter Property="Width" Value="33" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Margin" Value="0,6,0,1" />
+                <Setter Property="Background" Value="{DynamicResource ChromeBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource ChromeSecondaryForeground}" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Foreground" Duration="0:0:0.12" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <!-- The fill under the pointer is a layer of its own, over the strip's color. -->
+                        <Border Name="PART_Root" Background="{TemplateBinding Background}">
+                            <Panel>
+                                <Border Name="PART_HoverFill" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}" />
+                                <ContentPresenter Name="PART_ContentPresenter"
+                                                  Content="{TemplateBinding ContentControl.Content}"
+                                                  Padding="{TemplateBinding Padding}"
+                                                  HorizontalContentAlignment="Center"
+                                                  VerticalContentAlignment="Center" />
+                            </Panel>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource ChromeForeground}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#PART_HoverFill">
+                    <Setter Property="Background" Value="{DynamicResource ChromeHover}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_HoverFill">
+                    <Setter Property="Background" Value="{DynamicResource ChromePressed}" />
+                </Style>
+            </ControlTheme>
+
+            <!-- The close button of a tab (Controls/DocumentTabs/DocumentTabGlyphButton.cs): 18 × 18 (Arc: 18), its cross 12. -->
+            <ControlTheme x:Key="{x:Type controls:DocumentTabGlyphButton}" TargetType="controls:DocumentTabGlyphButton">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="Width" Value="18" />
+                <Setter Property="Height" Value="18" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource ChromeSecondaryForeground}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Background" Duration="0:0:0.12" />
+                        <BrushTransition Property="Foreground" Duration="0:0:0.12" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:DocumentTabGlyphButton">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                            <controls:Glyph Data="{TemplateBinding Glyph}"
+                                            Size="{TemplateBinding GlyphSize}"
+                                            StrokeThickness="2"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{DynamicResource ChromeHover}" />
+                    <Setter Property="Foreground" Value="{DynamicResource ChromeForeground}" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="Background" Value="{DynamicResource ChromePressed}" />
+                    <Setter Property="Foreground" Value="{DynamicResource ChromeForeground}" />
+                </Style>
+            </ControlTheme>
+
+            <!--
+                One tab: a card with round top corners, 33 tall and at least 88 wide (Arc: 36 in a 44 strip, and 88), its
+                label in 13 px medium weight. The selected one is the strip's gliding card, so only the others fill on
+                hover. The close button (after the label) is added by the tab only once it is closable. The focus ring is
+                2 px outside the card, down to the strip's baseline; it shows from the keyboard only.
+            -->
+            <ControlTheme x:Key="{x:Type controls:DocumentTab}" TargetType="controls:DocumentTab">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="MinWidth" Value="88" />
+                <Setter Property="MinHeight" Value="33" />
+                <Setter Property="Margin" Value="0,0,0,1" />
+                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="CornerRadius" Value="10,10,0,0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource ChromeSecondaryForeground}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="ClipToBounds" Value="False" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Foreground" Duration="0:0:0.12" />
+                        <BrushTransition Property="Background" Duration="0:0:0.12" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:DocumentTab">
+                        <Panel>
+                            <Border Name="PART_Frame"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Padding="{TemplateBinding Padding}"
+                                    ClipToBounds="True">
+                                <controls:ShrinkRow Name="PART_Items"
+                                                     Spacing="6"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center">
+                                    <ContentPresenter Name="PART_HeaderPresenter"
+                                                      VerticalAlignment="Center"
+                                                      controls:ShrinkRow.IsShrinkable="True"
+                                                      Content="{TemplateBinding Header}"
+                                                      ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                                </controls:ShrinkRow>
+                            </Border>
+                            <Border Name="PART_FocusRing"
+                                    Margin="-3,-3,-3,0"
+                                    BorderThickness="2"
+                                    BorderBrush="{DynamicResource EditorAccent}"
+                                    CornerRadius="13,13,0,0"
+                                    IsHitTestVisible="False"
+                                    IsVisible="False" />
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover:not(:selected) /template/ Border#PART_Frame">
+                    <Setter Property="Background" Value="{DynamicResource ChromeHover}" />
+                </Style>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{DynamicResource ChromeForeground}" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="Foreground" Value="{DynamicResource ChromeForeground}" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{DynamicResource ChromeForeground}" />
+                </Style>
+                <!-- A closable tab keeps room for its close button (Arc: 6 between it and the label). -->
+                <Style Selector="^:closable">
+                    <Setter Property="Padding" Value="12,0,6,0" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.5" />
+                    <Setter Property="Cursor" Value="No" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </ControlTheme>
+
+            <!--
+                The strip: 40 tall — with tabs 6 px around them at the top and the sides (Arc: 6), and the baseline under
+                it that the selected card breaks; as tall without any, so the editor does not move up when the last
+                document closes. The scroll buttons at the list's ends show once it overflows (Controls/DocumentTabs/
+                DocumentTabs.cs). The card's fill is the editor's background, its hairline the frame's.
+            -->
+            <ControlTheme x:Key="{x:Type controls:DocumentTabs}" TargetType="controls:DocumentTabs">
+                <Setter Property="FocusAdorner" Value="{x:Null}" />
+                <Setter Property="MinHeight" Value="40" />
+                <Setter Property="SelectedItemBackground" Value="{DynamicResource EditorBackground}" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="4" />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate TargetType="controls:DocumentTabs">
+                        <!-- The shell clips the selected card where it runs past the strip, into the editor. -->
+                        <Border Name="PART_ListShell"
+                                ClipToBounds="True"
+                                Background="{DynamicResource ChromeBackground}">
+                            <Panel>
+                                <Border Name="PART_Baseline"
+                                        Height="1"
+                                        VerticalAlignment="Bottom"
+                                        Background="{DynamicResource ChromeBorder}" />
+                                <Panel>
+                                    <ScrollViewer Name="PART_ListViewport"
+                                                  HorizontalScrollBarVisibility="Hidden"
+                                                  VerticalScrollBarVisibility="Disabled"
+                                                  BringIntoViewOnFocusChange="False">
+                                        <controls:TabListPanel Name="PART_ListPanel"
+                                                               Margin="6,6,6,0">
+                                            <controls:GlidingIndicator Name="PART_SelectionCard"
+                                                                       StrokeThickness="1"
+                                                                       Stroke="{DynamicResource ChromeBorder}"
+                                                                       CornerRadius="10,10,0,0"
+                                                                       Spring="Morph"
+                                                                       Fill="{TemplateBinding SelectedItemBackground}" />
+                                            <ItemsPresenter Name="PART_ItemsPresenter"
+                                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                        </controls:TabListPanel>
+                                    </ScrollViewer>
+                                    <Button Name="PART_ScrollLeft"
+                                            Theme="{StaticResource DocumentTabScrollButton}"
+                                            CornerRadius="16,0,0,16"
+                                            HorizontalAlignment="Left"
+                                            IsVisible="False"
+                                            AutomationProperties.Name="{TemplateBinding ScrollLeftLabel}">
+                                        <controls:Glyph Data="{x:Static controls:Icons.ChevronLeft}" Size="17" StrokeThickness="2" />
+                                    </Button>
+                                    <Button Name="PART_ScrollRight"
+                                            Theme="{StaticResource DocumentTabScrollButton}"
+                                            CornerRadius="0,16,16,0"
+                                            HorizontalAlignment="Right"
+                                            IsVisible="False"
+                                            AutomationProperties.Name="{TemplateBinding ScrollRightLabel}">
+                                        <controls:Glyph Data="{x:Static controls:Icons.ChevronRight}" Size="17" StrokeThickness="2" />
+                                    </Button>
+                                </Panel>
+                            </Panel>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

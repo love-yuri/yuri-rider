@@ -6,7 +6,6 @@ using Avalonia.Data;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Metadata;
-using TKCode.Arc;
 
 namespace Yuri.Rider.Controls;
 
@@ -15,22 +14,24 @@ namespace Yuri.Rider.Controls;
 /// nodes. A node with children is a folder. Not a control: the tree draws its rows itself (virtualized), so
 /// nodes stay cheap however many there are.
 /// <code>
-/// &lt;arc:TreeView&gt;
-///   &lt;arc:TreeViewItem Header="src" IsExpanded="True"&gt;
-///     &lt;arc:TreeViewItem Header="app.tsx" /&gt;
-///   &lt;/arc:TreeViewItem&gt;
-/// &lt;/arc:TreeView&gt;
+/// &lt;controls:TreeView&gt;
+///   &lt;controls:TreeViewItem Header="src" IsExpanded="True"&gt;
+///     &lt;controls:TreeViewItem Header="app.tsx" /&gt;
+///   &lt;/controls:TreeViewItem&gt;
+/// &lt;/controls:TreeView&gt;
 /// </code>
 /// </summary>
 public class TreeViewItem : StyledElement
 {
+    /// <summary>The label of the node's row.</summary>
     public static readonly StyledProperty<string?> HeaderProperty =
         AvaloniaProperty.Register<TreeViewItem, string?>(nameof(Header));
 
-    /// <summary>Optional 24x24 stroked glyph (for example an <see cref="ArcIcons"/> member) replacing the folder / file icon.</summary>
+    /// <summary>Optional 24x24 stroked glyph (for example an <see cref="Icons"/> member) replacing the folder / file icon.</summary>
     public static readonly StyledProperty<Geometry?> IconProperty =
         AvaloniaProperty.Register<TreeViewItem, Geometry?>(nameof(Icon));
 
+    /// <summary>Whether the folder is open (two-way; the tree keeps it in sync).</summary>
     public static readonly StyledProperty<bool> IsExpandedProperty =
         AvaloniaProperty.Register<TreeViewItem, bool>(nameof(IsExpanded), defaultBindingMode: BindingMode.TwoWay);
 
@@ -43,6 +44,7 @@ public class TreeViewItem : StyledElement
 
     private readonly AvaloniaList<TreeViewItem> _items = new();
 
+    /// <summary>Creates the node; its <see cref="Items"/> join the logical tree as they come and go.</summary>
     public TreeViewItem()
     {
         _items.CollectionChanged += (_, e) =>
@@ -72,6 +74,7 @@ public class TreeViewItem : StyledElement
         set => SetValue(HeaderProperty, value);
     }
 
+    /// <summary><inheritdoc cref="IconProperty"/></summary>
     public Geometry? Icon
     {
         get => GetValue(IconProperty);
@@ -99,8 +102,10 @@ public class TreeViewItem : StyledElement
     /// <summary>Any value the application wants to carry (for example a path or id).</summary>
     public object? Value { get; set; }
 
+    /// <summary>The label; an empty string without one.</summary>
     public override string ToString() => Header ?? string.Empty;
 
+    /// <summary>Tells the owning <see cref="TreeView"/> when the label, the icon or the expansion of the node changed.</summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
